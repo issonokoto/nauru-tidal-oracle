@@ -128,19 +128,20 @@ for(let [a,b,R,S,m,n] of [[-3,3.5,2,2,1,8],[.5,.25,2,1.55,2],[.75,.42,1.6,1.26,1
 for(let j of [1.6,1.76,H-1.6,H-2.1])shaft(x,z,j,.08,r*(j<2?1.14:1),r*(j<2?1.14:1),j===1.76?3:2)
 for(let j=0;j<6;j++)shaft(x,z,H*.5+j*.18,.075,1.04*r,1.04*r,j===2?3:2)
 }
+const aisle=[6.8,9.8,15.8,17.5,20,22.5,25,27.5,30]
 for(let side of [-1,1])for(let j=0;j<9;j++){
-let z=6+j*7,x=side*(6.8+j*.54),h=8+sin(j*.94)*3+j*.57
+let z=6+j*7,x=side*aisle[j],h=8+sin(j*.94)*3+j*.57
 tower(x,z,h,.63+j*.022)
-if(j<8)for(let l of [0,1])band(36,4,(u,v)=>[x+.54*side*u+cos(v*T)*(.22+l*.12),h-.46+sin(u*PI)*3.1+(sin((j+1)*.94)*3+(j+1)*.57+8-h)*u+l*.43+sin(v*T)*.21,z+u*7],l?1:2)
+if(j<8)for(let l of [0,1])band(36,4,(u,v)=>[x+(aisle[j+1]-aisle[j])*side*u+cos(v*T)*(.22+l*.12),h-.46+sin(u*PI)*3.1+(sin((j+1)*.94)*3+(j+1)*.57+8-h)*u+l*.43+sin(v*T)*.21,z+u*7],l?1:2)
 }
-for(let j=0;j<42;j++){let a=T*j/42,x=cos(a)*48,z=53+sin(a)*26;if(abs(x)>14)tower(x,z,6+rnd()*19,1)}
+for(let j=0;j<42;j++){let a=T*j/42,x=cos(a)*48,z=53+sin(a)*26;if(abs(x)>32)tower(x,z,6+rnd()*19,1)}
 for(let j=0;j<7;j++)shaft(0,38,-1+j*.33,.33,8-j*.57,8-j*.57,j%2?2:1,32)
 for(let j=0;j<3;j++){
 let r=5.5+j*.49
 band(144,6,(u,v)=>[(r+cos(v*T)*.15)*cos(u*T),7.6+(r+cos(v*T)*.15)*sin(u*T),38+sin(v*T)*.16],(i,k)=>j===1?3:k===3?2:1)
 }
 for(let j=0;j<24;j++){let a=T*j/24;band(4,2,(u,v)=>{let r=6.4+(v-.5)*(j%6?1.5:4),q=v===.5?.4:0;return [r*cos(a)+q*sin(a)*cos(T*u),7.6+r*sin(a)-q*cos(a)*cos(T*u),38+q*sin(T*u)]},2)}
-for(let j=0;j<340;j++){let x=(rnd()-.5)*96,z=rnd()*80,y=rnd()*36-.8,r=.05+rnd()**4*.73;if(abs(x)<6)continue;band(5,2,(u,v)=>[x+r*cos(T*u)*sin(v*PI),y+r*(v-.5)*3,z+r*sin(T*u)*sin(v*PI)],j%6?4:5)}
+for(let j=0;j<340;j++){let x=(rnd()-.5)*96,z=rnd()*80,y=rnd()*36-.8,r=.05+rnd()**4*.73;if(abs(x)<6||(abs(x)<15&&z>10&&z<40))continue;band(5,2,(u,v)=>[x+r*cos(T*u)*sin(v*PI),y+r*(v-.5)*3,z+r*sin(T*u)*sin(v*PI)],j%6?4:5)}
 let cut=V.length/4
 // Oceanic guardian in local space. Forward is -Z, trailing fin at +Z.
 function wing(u,v,side){let s=u*u,X=side*u*12;return [X, .42*sin(v*PI)*(1-u)-u*.84,-3.1+6*s+v*(1-u)*8]}
@@ -203,9 +204,10 @@ if(mat>5.5){
 float u=abs(p.x)/12.;p.y-=p.z*.18;
 p.y+=sin(t*2.2-u*3.9)*u*u*3.8+sin(p.z*.56-t*2.5)*max(0.,p.z-3.)*.15;
 p.x+=sin(p.z*.44-t*1.8)*max(p.z-4.,0.)*.21;
-p.xy=rot(p.xy,.22*sin(t*.84)+.17);
-p.xz=rot(p.xz,.27-.52*flight);
-p+=vec3(2.+1.4*sin(t*.46)-flight*5.,8.2+sin(t*.88)+flight*5.,32.-flight*3.);
+p.xy=rot(p.xy,.18*sin(t*.84)+.07);
+p.xy*=.84;p.z*=.68;
+p.xz=rot(p.xz,.115-.23*flight);
+p+=vec3(1.1*sin(t*.46)-.74*flight,7.8+.55*sin(t*.88)+flight*5.6,22.-flight*2.);
 }else if(mat>3.5){p.y+=sin(t+p.x)*.6+burst*1.8;}
 pos=p;
 if(mirror<0.)p.y=-p.y;
