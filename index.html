@@ -131,8 +131,11 @@ body[data-s=fly] .caption.rise{bottom:14%;font:900 min(7vh,10vw) Cinzel,Georgia;
 .actions a,.actions button{background:#102747;border:1px solid #ffd6959c;border-radius:24px;color:#fff1cc;font:700 14px "Zen Kaku Gothic New",sans-serif;padding:10px 20px;text-decoration:none}.actions a:first-child{background:linear-gradient(#fff5cc,#dfaf62);color:#211630;text-shadow:none}.actions .tweet,.shareRow button:last-child{background:#060911;color:white}
 .options p{font-size:13px;margin:9px auto 0;line-height:1.5;max-width:580px}
 @media(max-aspect-ratio:1/1){.archive .bar{padding:0 2%}.bar .keep{font-size:11px;padding:6px}.bar h2{letter-spacing:.06em}.actions a,.actions button{font-size:12px;padding:9px 13px}.printModal[open]{height:min(88dvh,155vw)}.options p{font-size:12px}.shareRow{gap:8px}body[data-s=result] main{gap:1.8vh}body[data-s=result] .grid{width:min(96vw,80vh)}}
-@media(max-height:520px) and (orientation:landscape){.paper{grid-template-rows:minmax(0,1fr);grid-template-columns:60% 1fr;align-items:stretch}.options{overflow:auto;align-self:center;max-height:100%}.actions a,.actions button{padding:6px 12px;font-size:12px}.shareRow button{font-size:11px}.printModal[open]{height:96dvh;max-height:96dvh}}.bar .keep{margin-right:10px}.shareRow{position:relative}.shareRow .tally{position:absolute;right:calc(100% + 16px);white-space:nowrap;color:#ffebba;font-size:clamp(11px,1.6vh,17px)}@media(max-aspect-ratio:1/1){.shareRow{flex-wrap:wrap;max-width:96vw}.shareRow .tally{position:static;font-size:11px}.shareRow button{padding:.48em .9em}}@media(max-width:370px){.shareRow .tally{width:100%}.archive .bar .keep{margin-right:2px;padding:5px}.archive .bar h2{font-size:15px}}</style>
-<canvas></canvas><div id=veil></div><canvas id=light></canvas><header><button id=snd>音を出す</button><button id=book>図鑑</button></header><main>星を集めています…</main><aside></aside><dialog></dialog>
+@media(max-height:520px) and (orientation:landscape){.paper{grid-template-rows:minmax(0,1fr);grid-template-columns:60% 1fr;align-items:stretch}.options{overflow:auto;align-self:center;max-height:100%}.actions a,.actions button{padding:6px 12px;font-size:12px}.shareRow button{font-size:11px}.printModal[open]{height:96dvh;max-height:96dvh}}.bar .keep{margin-right:10px}.shareRow{position:relative}.shareRow .tally{position:absolute;right:calc(100% + 16px);white-space:nowrap;color:#ffebba;font-size:clamp(11px,1.6vh,17px)}@media(max-aspect-ratio:1/1){.shareRow{flex-wrap:wrap;max-width:96vw}.shareRow .tally{position:static;font-size:11px}.shareRow button{padding:.48em .9em}}@media(max-width:370px){.shareRow .tally{width:100%}.archive .bar .keep{margin-right:2px;padding:5px}.archive .bar h2{font-size:15px}}#community{display:none}body[data-s=home] #community{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#ffe4ac;font:800 clamp(11px,1vw,17px)/1.25 var(--serif);letter-spacing:.1em;text-shadow:0 2px 5px #000,0 0 10px #001030;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;background:linear-gradient(90deg,transparent,#020d27af 24% 76%,transparent);padding:.48em 3em}
+#community b{color:#fff6d5;font:900 clamp(17px,1.9vw,32px)/1.22 Cinzel,Georgia,serif;letter-spacing:.04em}#community b:after{content:' 回';font:800 .64em var(--serif)}#community:after{content:'';height:1px;position:absolute;bottom:0;width:88%;background:linear-gradient(90deg,transparent,#ffe4ab,transparent)}
+@media(max-width:560px){header button{padding:.6em .92em}body[data-s=home] #community{padding:.4em .9em;letter-spacing:.04em;font-size:10px}#community b{font-size:15px}}
+@media(max-height:490px){body[data-s=home] #community{gap:10px;flex-direction:row;padding:.35em 1.2em}}</style>
+<canvas></canvas><div id=veil></div><canvas id=light></canvas><header><button id=snd>音を出す</button><div id="community">みんなの累計召喚数<b id="globalCount">…</b></div><button id=book>図鑑</button></header><main>星を集めています…</main><aside></aside><dialog></dialog>
 <script>
 const crew=[["徳島のクラゲ","3","徳島のクラゲ。以上！"],["ピンず～","1","ピンず～、どこに付ける？"],["一般マン","0","一般って、なんだろうね。"],["PHP直してくれたマン","2","これでサイトが直るね。"],["ハロウィンのかぼちゃ","0","季節、合ってる？"],["おはよう太陽（大爆笑）","1","どこがツボだったの？"],["桂浜水族館のリス","0","リスだよ。リス。"],["桂浜水族館のハシビロコウ","1","今日は動いてる！"],["総合行政ネットワーク光ファイバー断線してサイバーセキュリティ守るマン","2","そこ、切ってよかったの？"],["桂浜水族館のカピバラ","0","温泉に連れていこう。"],["桂浜水族館のシーラカンス","1","大先輩だ！"],["地域見守りマン","0","今日も見てるね。"],["ナウルのナマコ","0","海の底から来たよ。"],["ナウルのヒトデ","0","星だと思ったのに。"],["疲れている人の疲れを吸い取ってくれるマン（無害）","1","ちょっと疲れてたんだ。"],["ヒトの悩みをしっかり下手から丁寧に聞いてくれるマン","0","すごく下から聞いてくれる。"],["家族でもヒトでもないのに勝手に深夜に家に入り込んで、その日から住み着いて絶対出て行かないマン（でも家事は少しやる）","2","もう家にいるんだけど。"],["ぶつかりおじさんから守ってくれるマン","0","頼りになるなあ。"],["会社に少し遅刻した時に、着くまでの間、さも早くからいましたよ感を代わりにだしてくれるマン","1","朝からいたよね？"],["山でお腹を空いた人を助けてくれる心優しいキノコの生き物","1","食べていいのかな。"],["ヒトに掘られるのを待っていたけど誰も来なくて伸びすぎちゃったけどヒトを恨んでないマン","0","よくここまで伸びたね。"],["怠けていないマン（ナマケナイモノ）","0","働いてるところ、見たよ。"],["定礎マン","1","ずっと石だと思ってた。"],["御両親が忙しい時に小さい子供をどこかに運んでくれる優しいマン","0","どこに行くの？"],["雨降ってる時はヒトが雨に当たらないように覆いになって助けてくれるけど雨止んだらヒト食べるやつ","1","雨、止まないで。"],["困ったお年寄りに杖を貸してくれるだけの優しい生き物","0","その杖、返してあげて。"],["進化で両生類になりそうだったけど、やっぱりめんどくさくなって海に戻った魚みたいなやつ","1","海って楽だもんね。"],["桂浜水族館のジュゴン","0","歯、きれいだね。"],["物（モノ）","2","物だ。"],["満員電車に乗ってきてみんなが生きている間は触手でパーソナルスペースを確保してくれる優しいマン","1","満員電車の救世主！"],["青ヒトデ","2","青い星、海にいたんだ。"],["シマエナガ","2","雪玉がこっちを見てる。"],["桂浜水族館のアザラシ","0","寝転がるの、うまいね。"],["桂浜水族館のコツメカワウソ","1","泳ぎながら来たよ。"],["ヴァンフォーレ甲府強くするマン","2","甲府まで飛んでく？"],["ワープ宇宙人","3","帰りもワープでお願い。"],["科学力が少し高くて人類に連れ去られた星人","0","今日は連れて帰っていい？"],["にょぺりん","3","あ、地球が見つかった。"],["鱒寿司さん","2","お寿司が歩いてる。"],["定時帰宅社員に無言の圧力をかけるマン","0","今日は定時で帰るからね。"],["タイムカードを絶妙に早めに代理で操作しといてくれるマン","1","まだ７時５７分だよ。"]]
 function forge(){
@@ -359,7 +362,7 @@ const brandSrc='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAB78AAAMZCAYAAAB4fP
 function home(){main.style.removeProperty("--c");phase('home');say('あの影……こっちに来るよ！');main.innerHTML='<section class=start><h1><img alt="海天の神託" src="'+brandSrc+'"></h1></section><footer><div class=nav><button onclick="album(true)">提供割合</button></div><div class=summons><button class="go one" onclick="draw(1)"><b>1</b>回召喚</button><div class=cta><small>10体目は <i>SR</i> 以上確定</small><button class=go onclick="draw()"><b>10</b>連召喚</button></div></div></footer>'}
 
 function draw(amount=10){document.body.dataset.single=amount===1?'yes':'no';cards=Array.from({length:amount===1?1:10},(_,j)=>pick(j));fresh=[];{for(let n of cards){fresh.push(!owned[n+1]);owned[n+1]=(owned[n+1]||0)+1}try{localStorage.setItem('nauru41',JSON.stringify(owned))}catch{}}
-best=Math.max(...cards.map(tier));planPromotions();idx=0;prev=-1;phase('fly');journey();say('つかまって！');main.innerHTML='<p class=caption>海天の門、開放</p>'}
+countDraw(cards.length);best=Math.max(...cards.map(tier));planPromotions();idx=0;prev=-1;phase('fly');journey();say('つかまって！');main.innerHTML='<p class=caption>海天の門、開放</p>'}
 function openCard(){let k=tier(cards[idx]);if(k===3){reset();phase('silent');say('');main.innerHTML='<p class=caption style="color:#ffe0a2">'+(cards[idx]===0?'遠く、徳島の海が揺れた。':'星が、もう一度またたいた。')+'</p>';play(84,1.04,.65,.33,'air',.56,5000)}else reveal()}
 function reveal(){
 phase('card')
@@ -805,6 +808,33 @@ if(navigator.canShare?.(pack))action('画像とURLを共有',async()=>{try{await
 }catch(e){el('.proof').textContent='画像を作成できませんでした。';action('再試行',()=>{printDlg.close();printPicture(mode)})}
 }
 
-function boot(){home();sound();requestAnimationFrame(tick)}if(skyPic.complete)boot();else skyPic.onload=boot
+const counterNode=document.getElementById('globalCount')
+let totalSeen=-1
+async function countDraw(amount=0){
+if(location.hostname!=='issonokoto.github.io')return
+const payload={amount}
+if(amount)payload.ticket=crypto.randomUUID()
+for(let i=0;i<(amount?3:1);i++){
+try{
+let res=await fetch('https://pmpwjqltdzczedkxuced.supabase.co/rest/v1/rpc/oracle_count',{
+method:'POST',headers:{apikey:'sb_publishable_tPxn3GComrJhBtygXvDE7Q_8x0-F30J','Content-Type':'application/json'},
+body:JSON.stringify(payload),keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'
+})
+if(!res.ok)throw Error()
+let v=await res.json()
+if(!Number.isSafeInteger(v)||v<0)throw Error()
+totalSeen=Math.max(totalSeen,v)
+counterNode.textContent=totalSeen.toLocaleString('ja-JP')
+return
+}catch{if(amount&&i<2)await new Promise(resolve=>setTimeout(resolve,1500*(i+1)))}
+}
+if(totalSeen<0)counterNode.textContent='—'
+}
+function refreshCount(){if(!document.hidden&&state==='home')countDraw()}
+setInterval(refreshCount,60000)
+document.addEventListener('visibilitychange',refreshCount)
+window.addEventListener('online',refreshCount)
+function boot(){home();sound();refreshCount();requestAnimationFrame(tick)}if(skyPic.complete)boot();else skyPic.onload=boot
 </script></html>
+
 
