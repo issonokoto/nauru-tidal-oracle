@@ -1,0 +1,62 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>新規登録｜ナウル図鑑</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(at top,#143859,#041122 75%);color:#f9f4e6;margin:auto;max-width:850px;padding:4vh 5vw;min-height:100vh;font:15px/1.7 system-ui}h1{font: bold 26px serif;letter-spacing:.1em;margin:6px 0 20px}small,a,output{color:#ffda92}form{display:grid;grid-template-columns:1fr 1fr;gap:24px}section{min-width:0}input,select,button,textarea{width:100%;padding:11px;border-radius:7px;border:1px solid #95b8d155;background:#0c223c;color:white;font:inherit;margin:4px 0 14px}button{background:#ffdc9b;font-weight:bold;color:#172739;cursor:pointer}button:disabled{opacity:.45}button.alt{background:transparent;color:white}canvas{display:block;max-width:100%;margin:auto}#src{max-height:48vh;touch-action:none;cursor:crosshair}#pic{width:160px;background:radial-gradient(#fff7cc,#326089 65%,#102947);border-radius:50%;border:1px solid #facb82;margin-bottom:12px}p{font-size:14px;color:#c7d9ec}output{display:block} @media(max-width:650px){form{grid-template-columns:1fr;gap:12px}#src{max-height:38vh}}
+</style>
+<small>海天の神託　／　ナウル図鑑</small><h1>新しい仲間を登録</h1>
+<form id="entry"><section>
+<label>原画・スクリーンショット<input id="file" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+<canvas id="src" width="0" height="0"></canvas><p>白地の絵は、絵全体を囲むようにドラッグ。外側の白だけを透明にします。画像は端末内で処理します。</p>
+<button class="alt" type="button" id="reset">画像全体を使う</button></section>
+<section><canvas id="pic" width="640" height="640"></canvas>
+<output id="num">図鑑を確認中…</output>
+<label>キャラクター名<input id="titleInput" required maxlength="65"></label>
+<label>レア度<select id="rank"><option>R</option><option selected>SR</option><option>SSR</option><option>UR</option></select></label>
+<label>ナウルくんのひと言<input id="line" required maxlength="32"></label>
+<button id="save" disabled>登録データをコピー</button>
+<output id="note" role="status"></output><textarea hidden readonly id="data"></textarea>
+<a id="edit" hidden href="https://github.com/issonokoto/nauru-tidal-oracle/edit/main/characters.json" target="_blank" rel="noopener">GitHubで図鑑を開く ↗</a>
+<p>コピーしたら、GitHubでファイルの中身をすべて選択して貼り替え、変更をコミットすると公開されます。書き込み権限が必要です。</p></section></form>
+<script>
+const $=id=>document.getElementById(id),src=$('src'),pic=$('pic'),ctx=src.getContext('2d'),pen=pic.getContext('2d'),note=$('note')
+let rows,img,start,ready=false
+async function read(){const r=await fetch('characters.json',{cache:'no-store'});if(!r.ok)throw Error();return r.json()}
+read().then(r=>{rows=r;$('num').textContent='No. '+(r.length+1);$('save').disabled=false}).catch(()=>$('num').textContent='図鑑を再読み込みしてください')
+function clear(){note.textContent='';$('edit').hidden=$('data').hidden=true}
+$('entry').oninput=clear
+$('file').onchange=async e=>{
+ ready=false;img=null;pen.clearRect(0,0,640,640);src.width=0
+ try{img=await createImageBitmap(e.target.files[0],{imageOrientation:'from-image'})
+ const scale=Math.min(1,2400/Math.max(img.width,img.height));src.width=img.width*scale;src.height=img.height*scale;whole()}catch{note.textContent='画像を読み込めませんでした。'}}
+function whole(){if(!img)return;clear();ctx.drawImage(img,0,0,src.width,src.height);crop(0,0,src.width,src.height)}
+$('reset').onclick=whole
+function point(e){const b=src.getBoundingClientRect();return ['x','y'].map((a,i)=>{let d=i?'height':'width';return Math.round(src[d]*Math.min(1,Math.max(0,((i?e.clientY:e.clientX)-b[a])/b[d])))})}
+src.onpointerdown=e=>{start=point(e);src.setPointerCapture(e.pointerId);clear()}
+src.onpointercancel=()=>{start=null;whole()}
+src.onpointermove=src.onpointerup=e=>{
+ if(!start)return
+ const [x,y]=point(e),l=Math.min(start[0],x),t=Math.min(start[1],y),w=Math.abs(x-start[0]),h=Math.abs(y-start[1])
+ ctx.clearRect(0,0,src.width,src.height);ctx.drawImage(img,0,0,src.width,src.height)
+ if(e.type==='pointerup'){start=null;if(w<8||h<8)return whole();crop(l,t,w,h)}
+ ctx.fillStyle='#00162a99';ctx.beginPath();ctx.rect(0,0,src.width,src.height);ctx.rect(l,t,w,h);ctx.fill('evenodd')
+ ctx.strokeStyle='#00bde5';ctx.lineWidth=src.width/170;ctx.strokeRect(l,t,w,h)
+}
+function crop(x,y,w,h){
+ ready=false;pen.clearRect(0,0,640,640)
+ const k=590/Math.max(w,h);pen.drawImage(src,x,y,w,h,320-w*k/2,320-h*k/2,w*k,h*k)
+ const frame=pen.getImageData(0,0,640,640),p=frame.data,N=640*640,q=new Int32Array(N),seen=new Uint8Array(N);let end=0
+ function add(i){if(i<0||i>=N||seen[i])return;seen[i]=1;const j=i*4;if(!p[j+3]||Math.min(p[j],p[j+1],p[j+2])>235){p[j+3]=0;q[end++]=i}}
+ add(0);for(let j=0;j<end;j++){let i=q[j];if(i%640)add(i-1);if(i%640!==639)add(i+1);add(i-640);add(i+640)}
+ pen.putImageData(frame,0,0);ready=end<N-150
+ if(!ready)note.textContent='絵が入るように選択してください。'
+}
+$('entry').onsubmit=async e=>{
+ e.preventDefault();clear()
+ const name=$('titleInput').value.trim(),rank=$('rank').value,line=$('line').value.trim()
+ if(!ready||!name||!line||/[<>&"]/.test(name+line)){note.textContent='絵と入力欄を確認してください。 < > & " は使えません。';return}
+ if(rows.some(r=>r.name===name)){note.textContent='同名のキャラクターが登録済みです。';return}
+ try{if(JSON.stringify(await read())!==JSON.stringify(rows))throw Error()}catch{note.textContent='最新の図鑑を確認できません。再読み込みしてください。';return}
+ const json=JSON.stringify([...rows,{id:rows.length+1,name,rank,line,image:pic.toDataURL('image/webp',.96)}],null,2)+'\n'
+ try{await navigator.clipboard.writeText(json);note.textContent='コピーしました。次にGitHubで公開してください。'}catch{const box=$('data');box.hidden=false;box.value=json;box.select();note.textContent='選択された内容をコピーしてください。'}
+ $('edit').hidden=false
+}
+</script></html>
