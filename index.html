@@ -149,7 +149,19 @@ body[data-s=fly] .caption.rise{bottom:14%;font:900 min(7vh,10vw) Cinzel,Georgia;
 </style>
 <canvas></canvas><div id=veil></div><canvas id=light></canvas><header><button id=snd>音を出す</button><div id="community">みんなの累計召喚数<b id="globalCount">…</b></div><button id=book>図鑑</button></header><main>星を集めています…</main><aside></aside><dialog></dialog>
 <script>
-const crew=[["徳島のクラゲ","3","徳島のクラゲ。以上！"],["ピンず～","1","ピンず～、どこに付ける？"],["一般マン","0","一般って、なんだろうね。"],["PHP直してくれたマン","2","これでサイトが直るね。"],["ハロウィンのかぼちゃ","0","季節、合ってる？"],["おはよう太陽（大爆笑）","1","どこがツボだったの？"],["桂浜水族館のリス","0","リスだよ。リス。"],["桂浜水族館のハシビロコウ","1","今日は動いてる！"],["総合行政ネットワーク光ファイバー断線してサイバーセキュリティ守るマン","2","そこ、切ってよかったの？"],["桂浜水族館のカピバラ","0","温泉に連れていこう。"],["桂浜水族館のシーラカンス","1","大先輩だ！"],["地域見守りマン","0","今日も見てるね。"],["ナウルのナマコ","0","海の底から来たよ。"],["ナウルのヒトデ","0","星だと思ったのに。"],["疲れている人の疲れを吸い取ってくれるマン（無害）","1","ちょっと疲れてたんだ。"],["ヒトの悩みをしっかり下手から丁寧に聞いてくれるマン","0","すごく下から聞いてくれる。"],["家族でもヒトでもないのに勝手に深夜に家に入り込んで、その日から住み着いて絶対出て行かないマン（でも家事は少しやる）","2","もう家にいるんだけど。"],["ぶつかりおじさんから守ってくれるマン","0","頼りになるなあ。"],["会社に少し遅刻した時に、着くまでの間、さも早くからいましたよ感を代わりにだしてくれるマン","1","朝からいたよね？"],["山でお腹を空いた人を助けてくれる心優しいキノコの生き物","1","食べていいのかな。"],["ヒトに掘られるのを待っていたけど誰も来なくて伸びすぎちゃったけどヒトを恨んでないマン","0","よくここまで伸びたね。"],["怠けていないマン（ナマケナイモノ）","0","働いてるところ、見たよ。"],["定礎マン","1","ずっと石だと思ってた。"],["御両親が忙しい時に小さい子供をどこかに運んでくれる優しいマン","0","どこに行くの？"],["雨降ってる時はヒトが雨に当たらないように覆いになって助けてくれるけど雨止んだらヒト食べるやつ","1","雨、止まないで。"],["困ったお年寄りに杖を貸してくれるだけの優しい生き物","0","その杖、返してあげて。"],["進化で両生類になりそうだったけど、やっぱりめんどくさくなって海に戻った魚みたいなやつ","1","海って楽だもんね。"],["桂浜水族館のジュゴン","0","歯、きれいだね。"],["物（モノ）","2","物だ。"],["満員電車に乗ってきてみんなが生きている間は触手でパーソナルスペースを確保してくれる優しいマン","1","満員電車の救世主！"],["青ヒトデ","2","青い星、海にいたんだ。"],["シマエナガ","2","雪玉がこっちを見てる。"],["桂浜水族館のアザラシ","0","寝転がるの、うまいね。"],["桂浜水族館のコツメカワウソ","1","泳ぎながら来たよ。"],["ヴァンフォーレ甲府強くするマン","2","甲府まで飛んでく？"],["ワープ宇宙人","3","帰りもワープでお願い。"],["科学力が少し高くて人類に連れ去られた星人","0","今日は連れて帰っていい？"],["にょぺりん","3","あ、地球が見つかった。"],["鱒寿司さん","2","お寿司が歩いてる。"],["定時帰宅社員に無言の圧力をかけるマン","0","今日は定時で帰るからね。"],["タイムカードを絶妙に早めに代理で操作しといてくれるマン","1","まだ７時５７分だよ。"],["ブアダ湖舐め太郎","2","危険度ゼロだって。……夜は会っちゃダメなの？"]]
+const crew=[]
+async function loadRoster(){
+ const response=await fetch('./characters.json',{cache:'no-cache'})
+ if(!response.ok)throw Error('characters '+response.status)
+ const rows=await response.json()
+ if(!Array.isArray(rows)||rows.length<41)throw Error('incomplete roster')
+ for(const [n,{id,name,rank,line,image}] of rows.entries()){
+  const k=names.indexOf(rank)
+  if(id!==n+1||k<0||typeof name!=='string'||!name.trim()||typeof line!=='string'||/[<>&"]/.test(name+line)||(n>=41&&!/^data:image\/(?:png|webp|jpeg|svg\+xml)[;,][^"'()<>\s]+$/.test(image)))throw Error('Invalid character '+id)
+  crew.push([name,k,line,n>=41?image:null])
+  pool[k].push(n)
+ }
+}
 function forge(){
 const {sin,cos,PI,pow,sqrt,abs}=Math,T=PI*2;let V=[],seed=334,rnd=()=>((seed=seed*16807%2147483647)/2147483647)
 function tri(a,b,c,m){for(let p of [a,b,c])V.push(...p,m)}
@@ -363,11 +375,11 @@ for(let i=0;i<8;i++){let f=r*2**([12,19,24,26,31,26,24,19][i]/12);bell(f,t+.21*i
 play(86,.3,3.9,.28,'air',3.2,3200);play(142,2.4,2.55,.137,'sine',.88,510);play(94,4.6,2,.25,'air',1.4,7100);for(let j=0;j<cards.length;j++)bell(440*2**(j/7),5.1+j*.144,.085);boom(7.12+extraTime)}
 function flourish(k){reset();if(k>0)boom();[392,587,784,988,1175,1568,1976,2349].slice(0,2+2*k).forEach((f,j)=>bell(f,.073*j,.115));if(k>=2){strings(196,[0,7,12,16,26],0,3.2);play(4300,0,1.4,.16,'air',.025,180)}if(k===2)choir(196,0,2.7,.036);if(k===3){choir(196,0,2.1,.046);choir(130.81,.65,4.25,.056);boom(.68);strings(130.81,[0,7,12,19,28],.65,4.4)}if(ctx)nextBar=ctx.currentTime+1.7}
 let state='home',cards=[],owned={},fresh=[],idx=0,elapsed=0,clock=0,best=0,auto=true,chat=0,start=0,variant=0,returnAlbum=false
-const $=s=>document.querySelector(s),main=$('main'),guide=$('aside'),dlg=$('dialog'),ctx2=light.getContext('2d'),names=['R','SR','SSR','UR'],color=['#73dbff','#c593ff','#ffce52','#ff99dc'],tier=n=>+crew[n][1],pool=names.map((_,k)=>crew.map((c,i)=>i).filter(i=>tier(i)===k)),rnd=Math.random,PI=Math.PI,T=2*PI
+const $=s=>document.querySelector(s),main=$('main'),guide=$('aside'),dlg=$('dialog'),ctx2=light.getContext('2d'),names=['R','SR','SSR','UR'],color=['#73dbff','#c593ff','#ffce52','#ff99dc'],tier=n=>+crew[n][1],pool=names.map(()=>[]),rnd=Math.random,PI=Math.PI,T=2*PI
 try{owned=JSON.parse(localStorage.getItem('nauru41')||'{}')}catch{}
-const buada='data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22960%22%20height%3D%22960%22%20viewBox%3D%22153%20754%20480%20480%22%3E%3Cg%20stroke%3D%22%23100f10%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22white%22%3E%3Cpath%20d%3D%22M204%201105L204%201057%20202%201044%20204%201033%20204%20999Q205%20988%20214%20975L226%20936Q238%20904%20255%20893Q273%20880%20321%20869L383%20847Q401%20837%20415%20820Q421%20815%20451%20811L475%20805%20504%20800%20534%20800Q580%20809%20582%20834L581%20874Q581%20882%20562%20899Q556%20904%20543%20906Q542%20988%20563%201028Q567%201035%20587%201051L600%201067%20600%201087Q598%201104%20590%201122Q588%201128%20580%201127L550%201127Q519%201127%20503%201109Q473%201082%20469%201014L469%20912L400%20915Q381%20915%20383%20934Q384%20976%20396%201015L404%201065%20405%201082%20413%201130%20413%201179Q413%201190%20399%201182Q383%201171%20372%201129L355%201061%20356%201077%20364%201114%20363%201166Q363%201176%20355%201173L345%201173Q340%201172%20338%201155L312%201068%20316%201090%20316%201157Q314%201189%20301%201180Q294%201178%20292%201163L272%201068Q267%201068%20265%201116L264%201162Q263%201185%20251%201181Q241%201181%20243%201140L243%201068%20215%201161%20206%201183Q204%201189%20185%201187Q181%201186%20189%201158L196%201133Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20d%3D%22M469%20912L543%20906M509%20911L509%20995Q508%201021%20519%201039Q526%201047%20528%201059L537%201072M261%20969Q263%20955%20275%20958Q284%20956%20287%20964M326%20960Q328%20945%20333%20948Q341%20945%20347%20958M289%201001Q311%201021%20324%201002M409%20871Q411%20857%20424%20849Q439%20847%20443%20853M484%20847Q492%20835%20512%20835Q522%20833%20524%20847M451%20874Q462%20883%20484%20881Q487%20882%20493%20871%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E'
+
 function sprite(n){
-if(n===41)return '<span class="art" style="background-image:url('+buada+');background-size:contain;background-repeat:no-repeat"></span>'
+if(crew[n]?.[3])return '<span class="art" style="background-image:url('+crew[n][3]+');background-size:contain;background-repeat:no-repeat"></span>'
 if(n===-1)n=41
 return '<span class="art" style="background-position:'+n%7*100/6+'% '+Math.floor(n/7)*20+'%"></span>'}
 function say(line){guide.style.animation="";guide.innerHTML=sprite(-1)+'<div><b>ナウルくん</b>'+line+'</div>';guide.style.display=line?'flex':'none'}
@@ -920,12 +932,14 @@ const style=getComputedStyle(document.body)
 const read=src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src.replace(/^url\(["']?|["']?\)$/g,'')})
 const probe=document.createElement('span');probe.className='art';document.body.append(probe)
 const sheet=getComputedStyle(probe).backgroundImage;probe.remove()
-artSource=Promise.all([read(sheet),read(brandSrc),read(buada),...['--sea','--gold','--whale'].map(key=>read(style.getPropertyValue(key).trim()))]).catch(e=>{artSource=null;throw e})
+artSource=Promise.all([read(sheet),read(brandSrc),...['--sea','--gold','--whale'].map(key=>read(style.getPropertyValue(key).trim()))]).catch(e=>{artSource=null;throw e})
 }
 return artSource
 }
 async function renderPrint(list,marks,collection){
-const [sheet,logo,lake,sea,gold,whale]=await loadPrintAssets()
+const [sheet,logo,sea,gold,whale]=await loadPrintAssets()
+const extra=new Map()
+await Promise.all([...new Set(list)].filter(n=>crew[n][3]).map(async n=>{const im=new Image();im.src=crew[n][3];await im.decode();extra.set(n,im)}))
 const out=document.createElement('canvas'),single=list.length===1,W=out.width=single?1200:1800,H=out.height=single?1600:1200
 const pen=out.getContext('2d'),ivory='#fff1c9',navy='#020a21',fonts='"Shippori Mincho B1","Yu Mincho","Hiragino Mincho ProN",serif'
 pen.imageSmoothingQuality='high';pen.textAlign='center';pen.textBaseline='middle'
@@ -951,7 +965,7 @@ let f=pen.createRadialGradient(0,0,0,0,0,d*.65);f.addColorStop(0,'#fff9');f.addC
 for(let j=0;j<2;j++){pen.beginPath();pen.arc(0,0,d*(.518+j*.022),0,Math.PI*2);pen.lineWidth=d*(j?.002:.005);pen.strokeStyle=ivory;pen.stroke()}
 for(let i=0;i<48;i++){pen.rotate(Math.PI/24);pen.fillStyle=ivory;pen.fillRect(-d*.002,d*.519,d*.004,d*(i%4?.019:.047))}
 let sw=sheet.width/7,sh=sheet.height/6;pen.shadowBlur=d*.04;pen.shadowColor='#001535b0';pen.shadowOffsetY=d*.013
-if(n===41)pen.drawImage(lake,-d/2,-d/2,d,d);else pen.drawImage(sheet,n%7*sw,Math.floor(n/7)*sh,sw,sh,-d/2,-d/2,d,d);pen.restore()}
+if(extra.has(n))pen.drawImage(extra.get(n),-d/2,-d/2,d,d);else pen.drawImage(sheet,n%7*sw,Math.floor(n/7)*sh,sw,sh,-d/2,-d/2,d,d);pen.restore()}
 function nameLines(str,x,y,width,size,maxRows){
 let chars=Array.from(str),rows
 do{
@@ -1086,11 +1100,11 @@ function boot(){home();sound();refreshCount();requestAnimationFrame(tick)}
   ['atlas','whale','gold','sea'].forEach((name,i)=>document.documentElement.style.setProperty('--oracle-'+name,'url("'+images[i]+'")'));
   brandSrc=images[5];
   await new Promise((ok,err)=>{skyPic.onload=ok;skyPic.onerror=err;skyPic.src=images[4]});
-  boot();
+  await loadRoster();boot();
 })().catch(error=>{
   console.error('Original artwork failed to load',error);
   const top=document.querySelector('main');
-  top.textContent='画像を読み込めませんでした。';
+  top.textContent='ゲームデータを読み込めませんでした。';
   const retry=document.createElement('button');
   retry.textContent='再読み込み';retry.addEventListener('click',()=>location.reload());
   top.append(' ',retry);
