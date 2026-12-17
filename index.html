@@ -146,10 +146,34 @@ body[data-s=fly] .caption.rise{bottom:14%;font:900 min(7vh,10vw) Cinzel,Georgia;
 @media(prefers-reduced-motion:reduce){
  .tide .caption,.tide aside,.tide aside .art,.tide .crest,.tide .crest span,.tide .titleband,.tide .card,.tide .card:after,.tide #veil{animation:none!important}
 }
+body.rejected{filter:grayscale(1);background:#090909}
+body.rejected #veil{background:radial-gradient(ellipse at 50% 38%,#ffffff69,transparent 45%),linear-gradient(#090a11aa,#10132122 43%,#080914f5 79%),var(--sea) center/cover;animation:unseal 1.3s both}
+body.rejected[data-s=silent] #veil{background:radial-gradient(ellipse,#404040,#020202)}
+.file000{position:relative;background:repeating-linear-gradient(0deg,#eee 0 2px,#fafafa 3px);color:#111;text-shadow:none;box-shadow:0 12px 55px black;padding:6vmin 9vmin 10vmin;animation:paperIn .4s both;rotate:-4deg}
+.file000 small{color:#242424;font-size:2vmin;letter-spacing:.25em}
+.file000 div{font:900 6vmin var(--serif);letter-spacing:.18em;margin-top:3vmin;border-block:3px double;padding:2vmin 0}
+.file000 b,body.rejected .arrival:after{position:absolute;right:3%;bottom:4%;background:#eee;color:#131313;padding:.03em .26em;border:.12em double;rotate:-16deg;font:900 6vmin var(--serif);animation:rejectStamp .35s .93s both;text-shadow:none;box-shadow:0 0 0 2px #eee}
+body.rejected .arrival:after{content:"ボツ";right:-9%;bottom:7%;font-size:4.7vmin;animation-delay:1.2s}
+body.rejected .crest b{font-size:min(6vw,9vh);letter-spacing:-.05em}
+body.rejected .crest{left:20%}
+body.rejected .arrival{width:min(40vh,51vw)}
+body.rejected .titleband{border-block:1px solid #ffffff59}
+.card[data-special=true],.seal[data-id="-1"],.page:has([data-secret]){filter:grayscale(1)}
+.card[data-special=true] strong{font-size:min(2.3vh,2.55vw)}
+body[data-single=yes] .card[data-special=true] strong{font-size:min(3.6vh,6vw)}
+.seal[data-id="-1"] b{font-size:clamp(8px,1.7vw,11px)}
+@media(max-aspect-ratio:1/1){body.rejected .crest{top:16%;left:28%}body.rejected .crest b{font-size:9vw}}
+@keyframes paperIn{from{opacity:0;transform:translateY(18vh) rotate(12deg)}}
+@keyframes rejectStamp{0%{opacity:0;scale:3}50%{opacity:1;scale:.87}100%{scale:1}}
+@keyframes unseal{0%{filter:brightness(0)}67%{filter:brightness(1.8)}100%{filter:brightness(1)}}
 </style>
 <canvas></canvas><div id=veil></div><canvas id=light></canvas><header><button id=snd>音を出す</button><div id="community">みんなの累計召喚数<b id="globalCount">…</b></div><button id=book>図鑑</button></header><main>星を集めています…</main><aside></aside><dialog></dialog>
 <script>
-const crew=[]
+const crew=[],SECRET=-1
+// Negative index keeps ordinary roster numbering and progress unchanged. Save key 0 is reserved.
+crew[SECRET]=['概念JTC人事部（ボツ）',3,'……君、採用取り消しになったんじゃ？','data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2234%20630%20620%20620%22%20width%3D%221240%22%20height%3D%221240%22%3E%3Cg%20fill%3D%22white%22%20stroke%3D%22%23101010%22%20stroke-width%3D%229%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M230%20867H180Q159%20876%20157%20887L141%20922Q137%20938%20115%20945L86%20971%2072%20989V1017Q78%201031%20132%201029L158%20991Q178%20952%20193%20938Q207%20924%20231%20922M468%20880H494Q514%20876%20518%20859L529%20832%20532%20815V766Q551%20741%20571%20736H587Q614%20741%20612%20771Q587%20779%20581%20805L573%20831%20561%20848V879Q560%20896%20538%20910L516%20929Q504%20937%20471%20936%22%2F%3E%3Cpath%20d%3D%22M224%201204L225%20966%20223%20908%20225%20851Q230%20795%20245%20769Q264%20746%20307%20725L352%20723H388Q416%20729%20446%20761Q463%20779%20467%20825L471%20870V968L474%201017%20485%201085%20489%201146V1235%22%2F%3E%3Cpath%20fill%3D%22none%22%20d%3D%22M285%20814Q286%20792%20296%20794H320Q327%20794%20330%20812M384%20809Q387%20786%20401%20788H411Q418%20788%20420%20813M330%20861L353%20881Q368%20884%20375%20879Q381%20874%20386%20855M228%201084L284%201085%20357%201081%20459%201081%20487%201090M224%20867L236%20869M224%20924L232%20922M113%20995Q116%20976%20128%20990M573%20764Q576%20751%20585%20754%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E']
+const rarity=n=>n===SECRET?'SECRET':names[tier(n)]
+const progress=()=>crew.filter((_,i)=>count(i)).length
 async function loadRoster(){
  const response=await fetch('./characters.json',{cache:'no-cache'})
  if(!response.ok)throw Error('characters '+response.status)
@@ -379,43 +403,54 @@ const $=s=>document.querySelector(s),main=$('main'),guide=$('aside'),dlg=$('dial
 try{owned=JSON.parse(localStorage.getItem('nauru41')||'{}')}catch{}
 
 function sprite(n){
-if(crew[n]?.[3])return '<span class="art" style="background-image:url('+crew[n][3]+');background-size:contain;background-repeat:no-repeat"></span>'
-if(n===-1)n=41
+if(crew[n]?.[3])return '<span class="art" '+(n===SECRET?'data-secret ':'')+'style="background-image:url('+crew[n][3]+');background-size:contain;background-repeat:no-repeat"></span>'
+if(n===-2)n=41
 return '<span class="art" style="background-position:'+n%7*100/6+'% '+Math.floor(n/7)*20+'%"></span>'}
-function say(line){guide.style.animation="";guide.innerHTML=sprite(-1)+'<div><b>ナウルくん</b>'+line+'</div>';guide.style.display=line?'flex':'none'}
+function say(line){guide.style.animation="";guide.innerHTML=sprite(-2)+'<div><b>ナウルくん</b>'+line+'</div>';guide.style.display=line?'flex':'none'}
 guide.onclick=()=>{if(state!=='home')return;sound();bell(880,0,.085);say(['ぼく？　最初から仲間だよ。','あの大きな影、見えた？','虹が消えても、最後まで見てて。','今日は徳島まで泳いでみる？'][chat++%4])}
 // Stable zero-based roster index, also used for the original Tokushima caption.
 const TOKUSHIMA_JELLY=0
 const still=matchMedia('(prefers-reduced-motion: reduce)')
 function jellyMoment(){return (state==='silent'||state==='card')&&cards[idx]===TOKUSHIMA_JELLY}
-function phase(s){document.body.dataset.s=state=s;
+function phase(s){document.body.classList.toggle('rejected',(s==='silent'||s==='card')&&cards[idx]===SECRET);document.body.dataset.s=state=s;
  document.body.classList.toggle('tide',jellyMoment())
  if(s!=='card')moonMemory=null
- start=performance.now();elapsed=0;main.onclick=null;book.innerText=['home','result'].includes(s)?'図鑑　'+Object.keys(owned).length+'/'+crew.length:'スキップ »'}
+ start=performance.now();elapsed=0;main.onclick=null;book.innerText=['home','result'].includes(s)?'図鑑　'+progress()+'/'+crew.length:'スキップ »'}
 let brandSrc='';
 function home(){main.style.removeProperty("--c");phase('home');say('あの影……こっちに来るよ！');main.innerHTML='<section class=start><h1><img alt="海天の神託" src="'+brandSrc+'"></h1></section><footer><div class=nav><button onclick="album(true)">提供割合</button></div><div class=summons><button class="go one" onclick="draw(1)"><b>1</b>回召喚</button><div class=cta><small>10体目は <i>SR</i> 以上確定</small><button class=go onclick="draw()"><b>10</b>連召喚</button></div></div></footer>'}
 
 function draw(amount=10){document.body.dataset.single=amount===1?'yes':'no';cards=Array.from({length:amount===1?1:10},(_,j)=>pick(j));fresh=[];{for(let n of cards){fresh.push(!owned[n+1]);owned[n+1]=(owned[n+1]||0)+1}try{localStorage.setItem('nauru41',JSON.stringify(owned))}catch{}}
 countDraw(cards.length);best=Math.max(...cards.map(tier));planPromotions();idx=0;prev=-1;phase('fly');journey();say('つかまって！');main.innerHTML='<p class=caption>海天の門、開放</p>'}
-function openCard(){let k=tier(cards[idx]);if(k===3){reset();phase('silent');say('');main.innerHTML='<p class=caption style="color:#ffe0a2">'+(cards[idx]===TOKUSHIMA_JELLY?'遠く、徳島の海が揺れた。':'星が、もう一度またたいた。')+'</p>';play(84,1.04,.65,.33,'air',.56,5000)}else reveal()}
+function openCard(){
+if(cards[idx]===SECRET){
+ reset();phase('silent');say('')
+ main.innerHTML='<div class="file000"><small>人　事　部　｜　選　考　記　録</small><div>採用通知書</div><b>取消</b></div>'
+ play(1600,.12,1.2,.15,'air',.08,280)
+ for(let i=0;i<5;i++)play(700-i*46,.21+.083*i,.06,.08,'triangle',.002,110)
+ play(128,.93,.63,.46,'sine',.002,32);play(1600,.93,.24,.34,'air',.002,90)
+ return
+}let k=tier(cards[idx]);if(k===3){reset();phase('silent');say('');main.innerHTML='<p class=caption style="color:#ffe0a2">'+(cards[idx]===TOKUSHIMA_JELLY?'遠く、徳島の海が揺れた。':'星が、もう一度またたいた。')+'</p>';play(84,1.04,.65,.33,'air',.56,5000)}else reveal()}
 function reveal(){
 phase('card')
 let n=cards[idx],k=tier(n),name=crew[n][0],delay=[.26,.39,.64,.92][k]
 main.style.setProperty('--c',color[k]);document.body.style.setProperty('--cue',delay+'s')
-document.body.dataset.rank=names[k]
+document.body.dataset.rank=rarity(n)
 reset();play(130,0,delay+.08,.25,'air',delay*.82,6200)
 let now=idx
-setTimeout(()=>{if(state==='card'&&idx===now)flourish(k)},delay*1000)
+setTimeout(()=>{if(state==='card'&&idx===now){if(n===SECRET){play(87,0,3,.31,'sine',.03,43);[440,659,880].forEach((f,i)=>bell(f,.18*i,.08))}else flourish(k)}},delay*1000)
 say(crew[n][2]);guide.style.animation='none';void guide.offsetWidth;guide.style.animation='arrive .42s '+(delay+.42)+'s backwards'
-main.innerHTML='<div class=counter>'+String(idx+1).padStart(2,'0')+'　/　10</div><div class=tracker>'+cards.map((_,i)=>'<b class='+ (i===idx?'now':i<idx?'past':'future')+'></b>').join('')+'</div><div class=arrival>'+sprite(n)+'</div><div class=crest><b>'+names[k]+'</b><div>'+Array.from({length:k+2},(_,i)=>'<span style="--i:'+i+'">✦</span>').join('')+'</div></div><div class=titleband><em>No. '+serial(n)+(fresh[idx]?'　 <strong>NEW</strong>':'')+'</em><h2 class="'+(name.length>15?'long':'')+'">'+name+'</h2></div><div class=advance><button onclick="event.stopPropagation();auto=!auto;this.innerText=auto?\'自動送り ON\':\'自動送り OFF\'">自動送り '+(auto?'ON':'OFF')+'</button><small>タップで次へ　▸</small></div>'
+main.innerHTML='<div class=counter>'+String(idx+1).padStart(2,'0')+'　/　10</div><div class=tracker>'+cards.map((_,i)=>'<b class='+ (i===idx?'now':i<idx?'past':'future')+'></b>').join('')+'</div><div class=arrival>'+sprite(n)+'</div><div class=crest><b>'+rarity(n)+'</b><div>'+Array.from({length:k+2},(_,i)=>'<span style="--i:'+i+'">✦</span>').join('')+'</div></div><div class=titleband><em>No. '+serial(n)+(fresh[idx]?'　 <strong>NEW</strong>':'')+'</em><h2 class="'+(name.length>15?'long':'')+'">'+name+'</h2></div><div class=advance><button onclick="event.stopPropagation();auto=!auto;this.innerText=auto?\'自動送り ON\':\'自動送り OFF\'">自動送り '+(auto?'ON':'OFF')+'</button><small>タップで次へ　▸</small></div>'
 if(jellyMoment()&&!still.matches)main.querySelector('.arrival').dataset.wave='far'
 main.onclick=next
 }
 function next(){if(state!=='card')return;if(idx===cards.length-1)finish();else{idx++;openCard()}}
-function tile(n,j,isNew=false,dim=false){return '<button class=card data-k="'+tier(n)+'" style="--c:'+color[tier(n)]+';animation-delay:'+j*.078+'s;'+(dim?'filter:grayscale(1);opacity:.46':'')+'" onclick="inspect('+n+')" aria-label="'+crew[n][0]+'">'+sprite(n)+'<strong>'+names[tier(n)]+'</strong><em>No. '+serial(n)+'</em>'+(isNew?'<b>NEW</b>':'')+'</button>'}
+function tile(n,j,isNew=false,dim=false){return '<button class=card data-special="'+(n===SECRET)+'" data-k="'+tier(n)+'" style="--c:'+color[tier(n)]+';animation-delay:'+j*.078+'s;'+(dim?'filter:grayscale(1);opacity:.46':'')+'" onclick="inspect('+n+')" aria-label="'+crew[n][0]+'">'+sprite(n)+'<strong>'+rarity(n)+'</strong><em>No. '+serial(n)+'</em>'+(isNew?'<b>NEW</b>':'')+'</button>'}
 function finish(){reset();choir(146.83,0,3.7,.031);strings(146.83,[0,7,12,16,23],0,3.5);phase('result');say('');returnAlbum=false;[294,440,587,740,880].forEach((f,i)=>bell(f,i*.1,.1));main.innerHTML='<small>召喚結果</small><div class=grid>'+cards.map((n,j)=>tile(n,j,fresh[j])).join('')+'</div><div class=shareRow><span class=tally>新しい仲間　'+fresh.slice(0,cards.length).filter(Boolean).length+'体</span><button onclick="printPicture(&quot;result&quot;)"><svg viewBox="0 0 24 24"><path d="M11 2h2v11l4-4 1.5 1.5L12 17l-6.5-6.5L7 9l4 4zM3 15h2v5h14v-5h2v7H3z"/></svg>結果を保存</button><button onclick="printPicture(&quot;x&quot;)" aria-label="Xに投稿"><svg viewBox="0 0 24 24"><path d="M2 2h6.6l5.1 7 6-7H22l-7.2 8.4L23 22h-6.6l-5.5-7.6L4.4 22H2l7.8-9L2 2zm3.4 1.7L17.3 20h2.2L7.7 3.7z"/></svg>に投稿</button></div><div class=resultNav><button onclick="home()">海天の門に戻る</button><button class=go onclick="draw('+cards.length+')">もう一度 '+(cards.length===1?'1回':'10連')+'</button></div>'}
-const odds=[[65,25,8,2],[0,80,16,4]]
-function pick(j){let v=rnd()*100,k=3,p=odds[+(j===9)];while(k>0&&v>=p[k])v-=p[k--];return pool[k][Math.floor(rnd()*pool[k].length)]}
+const odds=[[64.99,25,8,2,.01],[0,79.99,16,4,.01]]
+function pick(j,random=rnd){let v=Math.floor(random()*10000),k=3,p=odds[+(j===9)]
+if(v<Math.round(p[4]*100))return SECRET
+v-=Math.round(p[4]*100)
+while(k>0&&v>=Math.round(p[k]*100))v-=Math.round(p[k--]*100);return pool[k][Math.floor(rnd()*pool[k].length)]}
 function panel(type,title,content){
 dlg.className=type;dlg.setAttribute('aria-label',title)
 dlg.innerHTML='<div class=bar><h2>'+title+'</h2><button onclick="dlg.close()">閉じる　×</button></div>'+content
@@ -425,10 +460,10 @@ function rates(){
 const head='<tr><th scope=col>項目</th><th scope=col>単発・1〜9体目</th><th scope=col>10体目</th></tr>'
 const row=(label,k,d=1)=>'<tr><th scope=row>'+label+'</th>'+odds.map(p=>'<td>'+(d===1?p[k]:(p[k]/d).toFixed(5))+'%</td>').join('')+'</tr>'
 const ranks=[3,2,1,0]
-panel('rates','提供割合','<article><h3>レア度別提供割合</h3><table>'+head.replace('項目','レア度')+ranks.map(k=>row(names[k],k)).join('')+'</table><p>単発は10連の1〜9体目と同じ割合です。10連の10体目はSR以上が確定します。昇格演出を含む最終的な提供割合を表示しています。各枠は独立して抽選され、同じキャラクターが複数回出る場合があります。</p><h3>キャラクター別提供割合</h3><p>各列は1枠あたりの確率です。同じレア度のキャラクターは均等に抽選されます。小数第6位を四捨五入しているため、合計が100%にならない場合があります。</p>'+ranks.map(k=>'<table><caption>'+names[k]+'　全'+pool[k].length+'種</caption>'+head.replace('項目','キャラクター名')+pool[k].map(n=>row(crew[n][0],k,pool[k].length)).join('')+'</table>').join('')+'</article>')
+panel('rates','提供割合','<article><h3>レア度別提供割合</h3><table>'+head.replace('項目','レア度')+row('SECRET',4)+ranks.map(k=>row(names[k],k)).join('')+'</table><p>単発は10連の1〜9体目と同じ割合です。10連の10体目はSR以上が確定します。昇格演出を含む最終的な提供割合を表示しています。SECRETは全枠で0.01%です。通常図鑑の達成数には含まれません。各枠は独立して抽選され、同じキャラクターが複数回出る場合があります。</p><h3>キャラクター別提供割合</h3><p>各列は1枠あたりの確率です。同じレア度のキャラクターは均等に抽選されます。小数第6位を四捨五入しているため、合計が100%にならない場合があります。</p><table><caption>SECRET　全1種</caption>'+head.replace('項目','キャラクター名')+row(count(SECRET)?crew[SECRET][0]:'非公開（獲得後に表示）',4)+'</table>'+ranks.map(k=>'<table><caption>'+names[k]+'　全'+pool[k].length+'種</caption>'+head.replace('項目','キャラクター名')+pool[k].map(n=>row(crew[n][0],k,pool[k].length)).join('')+'</table>').join('')+'</article>')
 }
 let chosen=0,category=-1
-const serial=n=>String(n+1).padStart(2,'0'), count=n=>owned[n+1]||0
+const serial=n=>n===SECRET?'000':String(n+1).padStart(2,'0'), count=n=>owned[n+1]||0
 function album(r=false,n){
 if(r)return rates()
 category=-1
@@ -439,8 +474,8 @@ let keep=document.createElement('button');keep.className='keep';keep.onclick=()=
 filterBook(-1)
 }
 function confirmReset(){
-let total=crew.reduce((v,c,i)=>v+count(i),0)
-panel('confirm','図鑑をリセット','<article><h2>図鑑の記録を消しますか？</h2><p>このブラウザで集めた '+crew.filter((c,i)=>count(i)).length+' 種類、計 '+total+' 体の獲得記録をすべて消します。元に戻すことはできません。</p><button autofocus onclick="album()">キャンセル</button> <button class=danger onclick="eraseBook()">記録を消す</button></article>')
+let total=crew.reduce((v,c,i)=>v+count(i),count(SECRET))
+panel('confirm','図鑑をリセット','<article><h2>図鑑の記録を消しますか？</h2><p>このブラウザで集めた '+(progress()+Number(!!count(SECRET)))+' 種類、計 '+total+' 体の獲得記録をすべて消します。元に戻すことはできません。</p><button autofocus onclick="album()">キャンセル</button> <button class=danger onclick="eraseBook()">記録を消す</button></article>')
 }
 function eraseBook(){
 try{localStorage.removeItem('nauru41')}catch{if(localStorageAvailable()){dlg.querySelector('p').innerText='記録を消せませんでした。ブラウザの保存設定をご確認ください。';return}}
@@ -452,18 +487,20 @@ function filterBook(k){
 category=k
 dlg.querySelectorAll('nav button').forEach((el,j)=>el.setAttribute('aria-pressed',[-1,3,2,1,0][j]===k))
 let list=k<0?crew.map((_,i)=>i):pool[k]
-$('#shelf').innerHTML=list.map(n=>'<button data-id="'+n+'" aria-label="'+crew[n][0]+'" class="seal '+(count(n)?'':'locked')+'" style="--c:'+color[tier(n)]+'" onclick="selectEntry('+n+')"><b>'+names[tier(n)]+'</b>'+sprite(n)+'<span>No. '+serial(n)+'</span></button>').join('')
+if(k<0&&count(SECRET))list.unshift(SECRET)
+$('#shelf').innerHTML=list.map(n=>'<button data-id="'+n+'" aria-label="'+crew[n][0]+'" class="seal '+(count(n)?'':'locked')+'" style="--c:'+color[tier(n)]+'" onclick="selectEntry('+n+')"><b>'+rarity(n)+'</b>'+sprite(n)+'<span>No. '+serial(n)+'</span></button>').join('')
 let first=list.find(n=>count(n))??list[0]
 selectEntry(list.includes(chosen)?chosen:first,true)
 }
 function selectEntry(n,quiet=false){
+if(n===SECRET&&!count(n))return
 chosen=n
 let k=tier(n),got=count(n),label=crew[n][0]
 let keep=dlg.querySelector('.keep');keep.disabled=!got;keep.textContent=got?'カード画像を保存':'獲得後に保存可'
 if(!quiet)bell([523,659,784,988][k],0,.042)
 dlg.querySelectorAll('.seal').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.id===n))
 $('.seal[aria-pressed=true]').scrollIntoView({block:'nearest'})
-$('#plate').innerHTML='<div class="page '+(got?'':'locked')+'" style="--c:'+color[k]+'"><div class=medal><div class=orbit></div>'+sprite(n)+'</div><button aria-label="前のキャラクター" onclick="turn(-1)">‹</button><button aria-label="次のキャラクター" onclick="turn(1)">›</button><div class=bio><small>No. '+serial(n)+'　 ──　 <i>'+names[k]+'</i>　 ──　 '+(got?'獲得数 '+got:'未獲得')+'</small><h2 class="'+(label.length>16?'dense':'')+'">'+label+'</h2><div class=quote>'+sprite(-1)+'<div><b>ナウルくん</b>'+(got?crew[n][2]:'出会えたら、ここに記録するよ。')+'</div></div></div></div>'
+$('#plate').innerHTML='<div class="page '+(got?'':'locked')+'" style="--c:'+color[k]+'"><div class=medal><div class=orbit></div>'+sprite(n)+'</div><button aria-label="前のキャラクター" onclick="turn(-1)">‹</button><button aria-label="次のキャラクター" onclick="turn(1)">›</button><div class=bio><small>No. '+serial(n)+'　 ──　 <i>'+rarity(n)+'</i>　 ──　 '+(got?'獲得数 '+got:'未獲得')+'</small><h2 class="'+(label.length>16?'dense':'')+'">'+label+'</h2><div class=quote>'+sprite(-2)+'<div><b>ナウルくん</b>'+(got?crew[n][2]:'出会えたら、ここに記録するよ。')+'</div></div></div></div>'
 }
 function turn(dir){let a=Array.from(dlg.querySelectorAll('.seal'),e=>+e.dataset.id);selectEntry(a[(a.indexOf(chosen)+dir+a.length)%a.length])}
 dlg.onkeydown=e=>{if(dlg.className==='archive'&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)}}
@@ -502,7 +539,7 @@ function planPromotions(random=rnd){
 steps=[];promo=null
 const chance=cards.length===1?[0,.31,.61,.84]:[0,.11,.38,.75]
 opening=cards.map(n=>{
-let grade=tier(n)
+let grade=tier(n);if(n===SECRET)return grade
 if(!grade||random()>=chance[grade])return grade
 return grade===3&&random()<.5?0:grade===3?1+Math.floor(random()*2):Math.floor(random()*grade)
 })
@@ -922,7 +959,7 @@ say(['つかまって！','頭の上、見て！',cards.length===1?'あの星、
 if(u>=7.4+extraTime)openCard()}
 else if(state==='silent'&&u>1.65)reveal()
 else if(state==='card'&&auto&&u>[2.15,2.65,3.65,5.1][tier(cards[idx])]+Math.max(0,crew[cards[idx]][0].length-14)*.07)next()
-if(dlg.open)return music();if(state!=='card'&&state!=='result'&&state!=='silent')world(t,state==='fly'?elapsed:state==='home'?0:6.4,state==='home'?0:state==='fly'&&steps.length?Math.max(...cards.map((_,i)=>shown(i,u))):best);overlay(t,elapsed);music()}
+if(dlg.open)return music();if(state!=='card'&&state!=='result'&&state!=='silent')world(t,state==='fly'?elapsed:state==='home'?0:6.4,state==='home'?0:state==='fly'&&steps.length?Math.max(...cards.map((_,i)=>shown(i,u))):best);if((state==='silent'||state==='card')&&cards[idx]===SECRET){g.clearRect(0,0,w,h)}else{overlay(t,elapsed);music()}}
 document.addEventListener("visibilitychange",()=>{if(ctx)document.hidden?ctx.suspend():ctx.resume();clock=performance.now()});function tick(ms){let diff=Math.min(.35,Math.max(0,(ms-clock)*.001));clock=ms;elapsed+=diff;paint(ms*.001);requestAnimationFrame(tick)}
 const gameURL='https://issonokoto.github.io/nauru-tidal-oracle/'
 let artSource
@@ -978,15 +1015,15 @@ let step=Math.ceil(chars.length/rows.length);rows=[];for(let i=0;i<chars.length;
 }
 rows.forEach((v,i)=>label(v,x,y+(i-(rows.length-1)/2)*size*1.22,size,'#fff8dc',fonts,width))}
 function plate(n,j,x,y,w,h){
-let k=tier(n),c=color[k],d=single?728:198,mid=x+w/2,cy=y+(single?637:178),pic=[sea,sea,gold,whale][k]
+let k=tier(n),c=n===SECRET?'#ededed':color[k],d=single?728:198,mid=x+w/2,cy=y+(single?637:178),pic=[sea,sea,gold,whale][k]
 pen.save();pen.beginPath();pen.rect(x,y,w,h);pen.clip()
-if(k===1)pen.filter='hue-rotate(42deg)'
+if(n===SECRET)pen.filter='grayscale(1)';else if(k===1)pen.filter='hue-rotate(42deg)'
 cover(pic,x,y,w,h,k===3?.26:k===2?.21:.5);pen.filter='none'
 fade(x,y,w,h,[[0,'#01061dd9'],[.22,'#01123411'],[.51,'#020b2111'],[.74,'#020619e8'],[1,'#01051b']])
 hero(n,mid,cy,d,c)
 const metal=pen.createLinearGradient(0,y+(single?60:14),0,y+(single?189:68))
-;(k===3?['#feffdb','#ffb7d7','#fff','#7cfaff','#e799ff']:['#fff',c,'#fff',c,'#fff']).forEach((v,i)=>metal.addColorStop(i/4,v))
-label(names[k],x+(single?212:72),y+(single?136:48),single?129:50,metal,'Cinzel,Georgia,serif',w*.38)
+;(k===3&&n!==SECRET?['#feffdb','#ffb7d7','#fff','#7cfaff','#e799ff']:['#fff',c,'#fff',c,'#fff']).forEach((v,i)=>metal.addColorStop(i/4,v))
+label(rarity(n),x+(n===SECRET?w*.305:single?212:72),y+(single?136:48),n===SECRET?(single?114:35):single?129:50,metal,'Cinzel,Georgia,serif',w*(n===SECRET?.49:.38))
 if(marks[j]&&!collection)label('NEW',x+w-(single?144:56),y+(single?126:45),single?48:25,'#ffeba2','Georgia,serif')
 if(single){
 label('✦ '.repeat(k+2).trim(),mid,1080,51,'#ffe4a2','serif')
@@ -1020,7 +1057,7 @@ let printToken=0,printUrl=''
 function cleanPrint(){printToken++;if(printUrl)URL.revokeObjectURL(printUrl);printUrl='';}
 printDlg.onclose=()=>{if(!printDlg.open){cleanPrint();printDlg.replaceChildren()}}
 function composeX(list){
-let summary=list.length===1?'【'+names[tier(list[0])]+'】'+crew[list[0]][0]+'を召喚！':'10連召喚の結果は…\n'+[3,2,1,0].map(k=>{let hits=list.filter(n=>tier(n)===k).length;return hits?names[k]+' × '+hits:''}).filter(Boolean).join('　')
+let summary=list.length===1?'【'+rarity(list[0])+'】'+crew[list[0]][0]+'を召喚！':'10連召喚の結果は…\n'+['SECRET',...names.slice().reverse()].map(rank=>{let hits=list.filter(n=>rarity(n)===rank).length;return hits?rank+' × '+hits:''}).filter(Boolean).join('　')
 let text='『海天の神託』\n'+summary+'\n#海天の神託 #ナウル\n'
 return {text,link:'https://x.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(gameURL)}
 }
