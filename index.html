@@ -166,6 +166,22 @@ body[data-single=yes] .card[data-special=true] strong{font-size:min(3.6vh,6vw)}
 @keyframes paperIn{from{opacity:0;transform:translateY(18vh) rotate(12deg)}}
 @keyframes rejectStamp{0%{opacity:0;scale:3}50%{opacity:1;scale:.87}100%{scale:1}}
 @keyframes unseal{0%{filter:brightness(0)}67%{filter:brightness(1.8)}100%{filter:brightness(1)}}
+body[data-s=notice] #veil{background:repeating-linear-gradient(0deg,#0002 0 1px,transparent 1px 4px),radial-gradient(ellipse,#93272455,transparent 68%),linear-gradient(#040306cc,#16060ae8),var(--sea) center/cover}
+body[data-s=notice] main{z-index:2;overflow:hidden}
+.dispatch{position:relative;isolation:isolate;font-family:var(--serif);animation:dispatchOut .28s 2.29s both}
+.dispatch:before,.dispatch:after{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:165vmax;height:9vmin;translate:-50% -50%;rotate:-13deg;background:repeating-linear-gradient(115deg,#250509 0 3vmin,#b52222 3vmin 6vmin);border-block:2px solid #ef674d;box-shadow:0 0 5vmin #fa280666;animation:tape .48s both}
+.dispatch:after{rotate:14deg;animation-direction:reverse;animation-name:tapeReturn}
+.letter{box-sizing:border-box;position:relative;width:min(83vw,92vh);padding:7vmin 0 10vmin;rotate:-4deg;color:#201818;background:repeating-linear-gradient(#00000004 0 1px,transparent 1px 3px),linear-gradient(117deg,#ddd6c7,#fffcf5 49%,#ece5d8);border:.8vmin solid #f5efe2;outline:3px double #5b4e45;outline-offset:-2vmin;text-shadow:none;box-shadow:0 2vmin 8vmin #000;animation:paperIn .38s .12s both}
+.letter small{font:700 2.45vmin var(--serif);color:#433833;letter-spacing:.24em}
+.letter h2{font:900 8.6vmin/1.45 var(--serif);letter-spacing:.075em;margin:2vmin 10%;border-block:3px double}
+.letter p{font-size:3.4vmin;letter-spacing:.2em;margin:0}
+.seal000,.letter b{position:absolute;color:#b01a17;border:.6vmin double currentColor;font:900 3vmin/1.2 var(--serif);padding:.14em .27em;rotate:-12deg;left:6%;top:10%}
+.letter b{top:auto;left:auto;right:4%;bottom:-6%;font-size:6.2vmin;border-width:1vmin;background:#fff8e9ed;animation:rejectStamp .38s .66s both}
+.signal{margin-top:8vmin;color:#fff0cd;font:900 3.8vmin Georgia;letter-spacing:.08em;text-shadow:0 0 14px #ff4933;animation:arrive .35s .9s backwards}
+@keyframes tape{from{transform:translateX(100%)}}
+@keyframes tapeReturn{to{transform:translateX(-100%)}}
+@keyframes dispatchOut{to{opacity:0;transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.dispatch,.dispatch:before,.dispatch:after,.dispatch *{animation:none!important}}
 </style>
 <canvas></canvas><div id=veil></div><canvas id=light></canvas><header><button id=snd>音を出す</button><div id="community">みんなの累計召喚数<b id="globalCount">…</b></div><button id=book>図鑑</button></header><main>星を集めています…</main><aside></aside><dialog></dialog>
 <script>
@@ -412,7 +428,8 @@ guide.onclick=()=>{if(state!=='home')return;sound();bell(880,0,.085);say(['ぼ�
 const TOKUSHIMA_JELLY=0
 const still=matchMedia('(prefers-reduced-motion: reduce)')
 function jellyMoment(){return (state==='silent'||state==='card')&&cards[idx]===TOKUSHIMA_JELLY}
-function phase(s){document.body.classList.toggle('rejected',(s==='silent'||s==='card')&&cards[idx]===SECRET);document.body.dataset.s=state=s;
+let holdNew=false,revealTimer
+function phase(s){clearTimeout(revealTimer);if(!['card','silent'].includes(s))holdNew=false;document.body.classList.toggle('rejected',(s==='silent'||s==='card')&&cards[idx]===SECRET);document.body.dataset.s=state=s;
  document.body.classList.toggle('tide',jellyMoment())
  if(s!=='card')moonMemory=null
  start=performance.now();elapsed=0;main.onclick=null;book.innerText=['home','result'].includes(s)?'図鑑　'+progress()+'/'+crew.length:'スキップ »'}
@@ -420,7 +437,17 @@ let brandSrc='';
 function home(){main.style.removeProperty("--c");phase('home');say('あの影……こっちに来るよ！');main.innerHTML='<section class=start><h1><img alt="海天の神託" src="'+brandSrc+'"></h1></section><footer><div class=nav><button onclick="album(true)">提供割合</button></div><div class=summons><button class="go one" onclick="draw(1)"><b>1</b>回召喚</button><div class=cta><small>10体目は <i>SR</i> 以上確定</small><button class=go onclick="draw()"><b>10</b>連召喚</button></div></div></footer>'}
 
 function draw(amount=10){document.body.dataset.single=amount===1?'yes':'no';cards=Array.from({length:amount===1?1:10},(_,j)=>pick(j));fresh=[];{for(let n of cards){fresh.push(!owned[n+1]);owned[n+1]=(owned[n+1]||0)+1}try{localStorage.setItem('nauru41',JSON.stringify(owned))}catch{}}
-countDraw(cards.length);best=Math.max(...cards.map(tier));planPromotions();idx=0;prev=-1;phase('fly');journey();say('つかまって！');main.innerHTML='<p class=caption>海天の門、開放</p>'}
+countDraw(cards.length);best=Math.max(...cards.map(tier));planPromotions();idx=0;prev=-1
+if(cards.includes(SECRET))noticeJTC();else startJourney()}
+function noticeJTC(){
+phase('notice');say('');sound();reset();g.clearRect(0,0,w,h)
+main.innerHTML='<section class="dispatch" role="status"><div class="letter"><div class="seal000">極秘</div><small>人事部発令　第〇〇〇号</small><h2>緊急人事通達</h2><p>概念ＪＴＣ人事部</p><b>召喚確定</b></div><div class="signal">✦　S E C R E T　✦</div></section>'
+for(let d of [0,.31]){play(820,d,.21,.09,'triangle',.008,630);play(410,d,.21,.08,'sine',.01,315)}
+play(1300,.42,.45,.22,'air',.12,140)
+play(156,.82,.54,.51,'sine',.002,32);play(2800,.82,.21,.29,'air',.003,72)
+;[440,659,880].forEach((f,i)=>bell(f,.95+i*.14,.13))
+}
+function startJourney(){phase('fly');journey();say('つかまって！');main.innerHTML='<p class=caption>海天の門、開放</p>'}
 function openCard(){
 if(cards[idx]===SECRET){
  reset();phase('silent');say('')
@@ -437,13 +464,17 @@ main.style.setProperty('--c',color[k]);document.body.style.setProperty('--cue',d
 document.body.dataset.rank=rarity(n)
 reset();play(130,0,delay+.08,.25,'air',delay*.82,6200)
 let now=idx
-setTimeout(()=>{if(state==='card'&&idx===now){if(n===SECRET){play(87,0,3,.31,'sine',.03,43);[440,659,880].forEach((f,i)=>bell(f,.18*i,.08))}else flourish(k)}},delay*1000)
+revealTimer=setTimeout(()=>{if(state==='card'&&idx===now){if(n===SECRET){play(87,0,3,.31,'sine',.03,43);[440,659,880].forEach((f,i)=>bell(f,.18*i,.08))}else flourish(k)}},delay*1000)
 say(crew[n][2]);guide.style.animation='none';void guide.offsetWidth;guide.style.animation='arrive .42s '+(delay+.42)+'s backwards'
 main.innerHTML='<div class=counter>'+String(idx+1).padStart(2,'0')+'　/　10</div><div class=tracker>'+cards.map((_,i)=>'<b class='+ (i===idx?'now':i<idx?'past':'future')+'></b>').join('')+'</div><div class=arrival>'+sprite(n)+'</div><div class=crest><b>'+rarity(n)+'</b><div>'+Array.from({length:k+2},(_,i)=>'<span style="--i:'+i+'">✦</span>').join('')+'</div></div><div class=titleband><em>No. '+serial(n)+(fresh[idx]?'　 <strong>NEW</strong>':'')+'</em><h2 class="'+(name.length>15?'long':'')+'">'+name+'</h2></div><div class=advance><button onclick="event.stopPropagation();auto=!auto;this.innerText=auto?\'自動送り ON\':\'自動送り OFF\'">自動送り '+(auto?'ON':'OFF')+'</button><small>タップで次へ　▸</small></div>'
 if(jellyMoment()&&!still.matches)main.querySelector('.arrival').dataset.wave='far'
+if(holdNew){
+ main.querySelector('.advance small').textContent='初獲得　タップで次へ ▸'
+ book.innerText='次へ ▸'
+}
 main.onclick=next
 }
-function next(){if(state!=='card')return;if(idx===cards.length-1)finish();else{idx++;openCard()}}
+function next(){if(state!=='card'||(holdNew&&elapsed<1.25))return;holdNew=false;if(idx===cards.length-1)finish();else{idx++;openCard()}}
 function tile(n,j,isNew=false,dim=false){return '<button class=card data-special="'+(n===SECRET)+'" data-k="'+tier(n)+'" style="--c:'+color[tier(n)]+';animation-delay:'+j*.078+'s;'+(dim?'filter:grayscale(1);opacity:.46':'')+'" onclick="inspect('+n+')" aria-label="'+crew[n][0]+'">'+sprite(n)+'<strong>'+rarity(n)+'</strong><em>No. '+serial(n)+'</em>'+(isNew?'<b>NEW</b>':'')+'</button>'}
 function finish(){reset();choir(146.83,0,3.7,.031);strings(146.83,[0,7,12,16,23],0,3.5);phase('result');say('');returnAlbum=false;[294,440,587,740,880].forEach((f,i)=>bell(f,i*.1,.1));main.innerHTML='<small>召喚結果</small><div class=grid>'+cards.map((n,j)=>tile(n,j,fresh[j])).join('')+'</div><div class=shareRow><span class=tally>新しい仲間　'+fresh.slice(0,cards.length).filter(Boolean).length+'体</span><button onclick="printPicture(&quot;result&quot;)"><svg viewBox="0 0 24 24"><path d="M11 2h2v11l4-4 1.5 1.5L12 17l-6.5-6.5L7 9l4 4zM3 15h2v5h14v-5h2v7H3z"/></svg>結果を保存</button><button onclick="printPicture(&quot;x&quot;)" aria-label="Xに投稿"><svg viewBox="0 0 24 24"><path d="M2 2h6.6l5.1 7 6-7H22l-7.2 8.4L23 22h-6.6l-5.5-7.6L4.4 22H2l7.8-9L2 2zm3.4 1.7L17.3 20h2.2L7.7 3.7z"/></svg>に投稿</button></div><div class=resultNav><button onclick="home()">海天の門に戻る</button><button class=go onclick="draw('+cards.length+')">もう一度 '+(cards.length===1?'1回':'10連')+'</button></div>'}
 const odds=[[64.99,25,8,2,.01],[0,79.99,16,4,.01]]
@@ -505,7 +536,18 @@ $('#plate').innerHTML='<div class="page '+(got?'':'locked')+'" style="--c:'+colo
 function turn(dir){let a=Array.from(dlg.querySelectorAll('.seal'),e=>+e.dataset.id);selectEntry(a[(a.indexOf(chosen)+dir+a.length)%a.length])}
 dlg.onkeydown=e=>{if(dlg.className==='archive'&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)}}
 
-book.onclick=()=>['home','result'].includes(state)?album():finish()
+function skipKnown(){
+ if(state==='card'&&holdNew)return next()
+ if(state==='silent'&&fresh[idx]){holdNew=true;return}
+ if(state==='card'&&fresh[idx]&&elapsed<1.25){
+  holdNew=true;book.innerText='次へ ▸';main.querySelector('.advance small').textContent='初獲得　タップで次へ ▸';return
+ }
+ const from=state==='card'?idx+1:state==='silent'?idx:0
+ const target=fresh.findIndex((isNew,i)=>i>=from&&isNew)
+ if(target<0)return finish()
+ idx=target;holdNew=true;promo=null;openCard()
+}
+book.onclick=()=>['home','result'].includes(state)?album():skipKnown()
 function syncSound(){
 let on=!!ctx&&ctx.state==='running'&&!muted
 snd.innerText=on?'サウンド ON':muted?'サウンド OFF':'音を出す'
@@ -943,7 +985,7 @@ g.restore()}
 if(k===3){g.rotate(t*.38);for(let j=0;j<24;j++){g.rotate(T/24);glow(r,0,r*.195,['#fe7687','#ffc24b','#a5f998','#56edea','#937cff','#f577e4'][Math.floor(j/4)])}}
 g.restore()}
 let prev=-1
-function paint(t){let u=elapsed;if(state==='fly'){
+function paint(t){if(state==='notice'){if(elapsed<2.55)return;startJourney()}let u=elapsed;if(state==='fly'){
 promo=steps.find(p=>u>=p.start&&u<p.start+stepDuration)||null
 if(promo&&!promo.played){promo.played=true;advanceSound(promo)}
 let age=promo?u-promo.start:0
@@ -958,7 +1000,7 @@ say(['つかまって！','頭の上、見て！',cards.length===1?'あの星、
 }
 if(u>=7.4+extraTime)openCard()}
 else if(state==='silent'&&u>1.65)reveal()
-else if(state==='card'&&auto&&u>[2.15,2.65,3.65,5.1][tier(cards[idx])]+Math.max(0,crew[cards[idx]][0].length-14)*.07)next()
+else if(state==='card'&&auto&&!holdNew&&u>[2.15,2.65,3.65,5.1][tier(cards[idx])]+Math.max(0,crew[cards[idx]][0].length-14)*.07)next()
 if(dlg.open)return music();if(state!=='card'&&state!=='result'&&state!=='silent')world(t,state==='fly'?elapsed:state==='home'?0:6.4,state==='home'?0:state==='fly'&&steps.length?Math.max(...cards.map((_,i)=>shown(i,u))):best);if((state==='silent'||state==='card')&&cards[idx]===SECRET){g.clearRect(0,0,w,h)}else{overlay(t,elapsed);music()}}
 document.addEventListener("visibilitychange",()=>{if(ctx)document.hidden?ctx.suspend():ctx.resume();clock=performance.now()});function tick(ms){let diff=Math.min(.35,Math.max(0,(ms-clock)*.001));clock=ms;elapsed+=diff;paint(ms*.001);requestAnimationFrame(tick)}
 const gameURL='https://issonokoto.github.io/nauru-tidal-oracle/'
