@@ -499,9 +499,36 @@ const positions=[
 '50 30 22','51 20 30','60 15 33','55 20 25','81 44 24','53 31 29','78 63 21','51 15 33',
 '51 16 23 21 48 18 53 48 18 80 48 18','35 51 19 55 48 18 80 45 19 24 20 18','51 29 22','58 16 26','51 12 31','30 58 18','52 23 26']
 const hats=new Map()
+function hatPositions(n){
+ return (n===-2?'62 11 32':n===SECRET?'51 18 34':positions[n]||'50 18 33').split(' ').map(Number)
+}
+// Match the square SVG viewport and its centered 116 x 125 viewBox.
+function drawPrintHat(pen,n,size){
+ const p=hatPositions(n)
+ pen.save()
+ pen.shadowColor='transparent'
+ pen.shadowBlur=pen.shadowOffsetX=pen.shadowOffsetY=0
+ pen.translate(-.58*size,-.75*size)
+ pen.scale(1.16*size/125,1.25*size/125)
+ pen.translate(12.5,25)
+ pen.lineJoin='round';pen.lineWidth=4;pen.strokeStyle='#3e1823'
+ function paint(path,color,outline=true){
+  pen.fillStyle=color;pen.fill(path);if(outline)pen.stroke(path)
+ }
+ for(let i=0;i<p.length;i+=3){
+  const [x,y,d]=p.slice(i)
+  pen.save();pen.translate(x,y);pen.rotate(((n+i)%2?12:-11)*Math.PI/180);pen.scale(d/100,d/100)
+  paint(new Path2D('M-44 0 Q-31-61 4-65 Q41-72 60-29L48-23 25-38 43 0Z'),'#ed2231')
+  paint(new Path2D('M25-40L41-3H14Z'),'#ad122b',false)
+  paint(new Path2D('M-47 6Q-56-3-46-13Q-7-23 45-12Q54-5 46 7Q-3-1-47 6Z'),'#fffaf1')
+  const ball=new Path2D();ball.arc(56,-25,13,0,Math.PI*2);paint(ball,'white')
+  pen.restore()
+ }
+ pen.restore()
+}
 function cap(n){
  if(hats.has(n))return hats.get(n)
- const p=(n===-2?'62 11 32':n===SECRET?'51 18 34':positions[n]||'50 18 33').split(' ').map(Number)
+ const p=hatPositions(n)
  let svg='<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="-8 -25 116 125">'
  for(let i=0;i<p.length;i+=3){
  let [x,y,d]=p.slice(i),a=(n+i)%2?12:-11
@@ -1682,13 +1709,12 @@ artSource=Promise.all([read(sheet),read(brandSrc),...['--sea','--gold','--whale'
 return artSource
 }
 async function renderPrint(list,marks,collection){
-const holiday=festive,hatImages=new Map()
-if(holiday)await Promise.all([...new Set(list)].map(async n=>{const im=new Image();im.src=cap(n);await im.decode();hatImages.set(n,im)}))
+const holiday=festive
 const [sheet,normalLogo,sea,gold,whale]=await loadPrintAssets();const logo=holiday?scenery[1]:normalLogo
 const extra=new Map()
 await Promise.all([...new Set(list)].filter(n=>crew[n][3]).map(async n=>{const im=new Image();im.src=crew[n][3];await im.decode();extra.set(n,im)}))
 const out=document.createElement('canvas'),single=list.length===1,W=out.width=single?1200:1800,H=out.height=single?1600:1200
-const pen=out.getContext('2d'),ivory='#fff1c9',navy='#020a21',fonts='"Shippori Mincho B1","Yu Mincho","Hiragino Mincho ProN",serif'
+const pen=out.getContext('2d',holiday?{willReadFrequently:true}:undefined),ivory='#fff1c9',navy='#020a21',fonts='"Shippori Mincho B1","Yu Mincho","Hiragino Mincho ProN",serif'
 pen.imageSmoothingQuality='high';pen.textAlign='center';pen.textBaseline='middle'
 function cover(pic,x,y,w,h,anchor=.5){
 let scale=Math.max(w/pic.width,h/pic.height),sw=w/scale,sh=h/scale
@@ -1712,7 +1738,7 @@ let f=pen.createRadialGradient(0,0,0,0,0,d*.65);f.addColorStop(0,'#fff9');f.addC
 for(let j=0;j<2;j++){pen.beginPath();pen.arc(0,0,d*(.518+j*.022),0,Math.PI*2);pen.lineWidth=d*(j?.002:.005);pen.strokeStyle=ivory;pen.stroke()}
 for(let i=0;i<48;i++){pen.rotate(Math.PI/24);pen.fillStyle=ivory;pen.fillRect(-d*.002,d*.519,d*.004,d*(i%4?.019:.047))}
 let sw=sheet.width/7,sh=sheet.height/6;pen.shadowBlur=d*.04;pen.shadowColor='#001535b0';pen.shadowOffsetY=d*.013
-if(extra.has(n))pen.drawImage(extra.get(n),-d/2,-d/2,d,d);else pen.drawImage(sheet,n%7*sw,Math.floor(n/7)*sh,sw,sh,-d/2,-d/2,d,d);if(holiday){pen.shadowBlur=0;pen.drawImage(hatImages.get(n),-.58*d,-.75*d,1.16*d,1.25*d)}pen.restore()}
+if(extra.has(n))pen.drawImage(extra.get(n),-d/2,-d/2,d,d);else pen.drawImage(sheet,n%7*sw,Math.floor(n/7)*sh,sw,sh,-d/2,-d/2,d,d);if(holiday)drawPrintHat(pen,n,d);pen.restore()}
 function nameLines(str,x,y,width,size,maxRows){
 let chars=Array.from(str),rows
 do{
@@ -1750,11 +1776,11 @@ pen.restore();frame(x,y,w,h,c)
 }
 if(single){plate(list[0],0,0,0,W,H);frame(17,17,W-34,H-34,ivory)}
 else{
-cover(holiday?scenery[0]:sea,0,0,W,H);fade(0,0,W,H,[[0,'#010825b3'],[.55,'#06132c86'],[1,'#01061cfb']])
+if(holiday){await scenery[0].decode();pen.fillStyle='#051631';pen.fillRect(0,0,W,H)}cover(holiday?scenery[0]:sea,0,0,W,H);fade(0,0,W,H,[[0,'#010825b3'],[.55,'#06132c86'],[1,'#01061cfb']])
 frame(13,13,W-26,H-26,'#ecc577')
 pen.drawImage(logo,60,24,holiday?270:340,(holiday?270:340)*logo.height/logo.width)
 line(499,96,171);line(1130,96,171);label(holiday?'聖夜十連':'十連召喚',900,97,70)
-label('新しい仲間　'+marks.filter(Boolean).length+' 体',1570,95,34)
+label('新しい仲間　'+marks.filter(Boolean).length+' 体',holiday?1510:1570,95,34)
 list.forEach((n,j)=>plate(n,j,64+338*(j%5),180+454*Math.floor(j/5),320,436))
 label(gameURL,900,1129,29,'#ffecbd','Georgia,serif')
 }
