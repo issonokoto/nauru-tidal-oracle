@@ -1794,7 +1794,7 @@ function cleanPrint(){printToken++;if(printUrl)URL.revokeObjectURL(printUrl);pri
 printDlg.onclose=()=>{if(!printDlg.open){cleanPrint();printDlg.replaceChildren()}}
 function composeX(list){
 let summary=list.length===1?'【'+rarity(list[0])+'】'+crew[list[0]][0]+'を召喚！':'10連召喚の結果は…\n'+['SECRET',...names.slice().reverse()].map(rank=>{let hits=list.filter(n=>rarity(n)===rank).length;return hits?rank+' × '+hits:''}).filter(Boolean).join('　')
-let text='『海天の神託』'+(festive?'聖夜の神託':'')+'\n'+summary+'\n#海天の神託 #ナウル\n'
+let text='『海天の神託』'+(festive?'聖夜の神託':'')+'\n'+summary+'\n#海天の神託 '+(festive?'#聖夜の神託 ':'')+'#ナウル\n'
 return {text,link:'https://x.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(gameURL)}
 }
 async function printPicture(mode){
