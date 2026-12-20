@@ -46,7 +46,7 @@ body[data-rank=SSR][data-s=card] #veil{filter:sepia(.58) saturate(1.85)}
 body[data-rank=UR][data-s=card] #veil{filter:saturate(1.45)}
 .counter{position:absolute;top:5%;font:700 14px Cinzel,Georgia;letter-spacing:.15em}
 .arrival{position:absolute;left:50%;top:37.5%;translate:-50% -50%;width:min(41vh,57vw);animation:focusIn var(--cue) both,land .75s var(--cue) forwards}
-.arrival .art{animation:bob 4s infinite ease-in-out;filter:drop-shadow(0 3px 1px #fff) drop-shadow(0 6px 7px #062458aa) drop-shadow(0 0 16px var(--c))}
+.arrival .art{margin-inline:auto;animation:bob 4s infinite ease-in-out;filter:drop-shadow(0 3px 1px #fff) drop-shadow(0 6px 7px #062458aa) drop-shadow(0 0 16px var(--c))}
 @keyframes bob{50%{translate:0 -3%;rotate:2deg}}
 @keyframes focusIn{0%{opacity:0;transform:scale(1.7) rotate(-16deg);filter:brightness(0)}100%{opacity:1;transform:scale(.74);filter:brightness(0)}}
 @keyframes land{0%{filter:brightness(6);transform:scale(.74)}32%{transform:scale(1.18) rotate(4deg);filter:brightness(1.5)}100%{transform:scale(1);filter:none}}
