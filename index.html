@@ -488,7 +488,7 @@ const begins=Date.parse('2026-12-21T00:00:00+09:00'),ends=Date.parse('2026-12-28
 const period=(now=Date.now())=>now<begins?0:now<ends?1:2
 let epoch=period(),festive=epoch===1,original,books,view=null
 const seasonKey=()=>festive?'nauru41-christmas-2026':'nauru41'
-const winterRanks='10101220012221331220110201310011300011120021112100203002011221232'
+const winterRanks='101012200122213312201102013100113000111200211121002030020112212321'
 const positions=[
 '46 31 39','51 13 27','53 17 46','59 15 35','51 25 37','50 31 31','71 13 29','47 15 36',
 '49 22 35','75 15 28','25 36 26','48 17 42','34 58 31','51 21 28','42 14 36','37 15 31',
@@ -497,7 +497,7 @@ const positions=[
 '21 27 24','31 27 24','50 55 29','52 32 32','21 39 17 50 27 27 79 39 17','57 15 25','50 21 36','43 15 23',
 '48 16 40','31 36 25 66 15 27','26 32 27','49 25 37','51 14 35','19 24 21 52 22 21 83 18 18','60 11 20','65 16 30',
 '50 30 22','51 20 30','60 15 33','55 20 25','81 44 24','53 31 29','78 63 21','51 15 33',
-'51 16 23 21 48 18 53 48 18 80 48 18','35 51 19 55 48 18 80 45 19 24 20 18','51 29 22','58 16 26','51 12 31','30 58 18','52 23 26','30 36 23','56 15 25']
+'51 16 23 21 48 18 53 48 18 80 48 18','35 51 19 55 48 18 80 45 19 24 20 18','51 29 22','58 16 26','51 12 31','30 58 18','52 23 26','30 36 23','56 15 25','57 16 27']
 const hats=new Map()
 function hatPositions(n){
  return (n===-2?'62 11 32':n===SECRET?'51 18 34':positions[n]||'50 18 33').split(' ').map(Number)
@@ -1749,6 +1749,7 @@ if(rows.length<=maxRows&&rows.length*size*1.22<=(single?222:99))break;size--
 if(chars.every(ch=>ch.charCodeAt(0)>255)&&rows.length>1){
 let step=Math.ceil(chars.length/rows.length);rows=[];for(let i=0;i<chars.length;i+=step)rows.push(chars.slice(i,i+step).join(''))
 }
+if(rows.length===2&&str==='人類にハーバー・ボッシュ法と抗生物質を教えにきてくれた宇宙人')rows=str.split(/(?=抗生物質)/);
 rows.forEach((v,i)=>label(v,x,y+(i-(rows.length-1)/2)*size*1.22,size,'#fff8dc',fonts,width))}
 function plate(n,j,x,y,w,h){
 let k=tier(n),c=n===SECRET?'#ededed':color[k],d=single?728:198,mid=x+w/2,cy=y+(single?637:178),pic=holiday?scenery[k+2]:[sea,sea,gold,whale][k]
