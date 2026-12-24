@@ -1130,7 +1130,7 @@ let brandSrc='';
 function home(){restoreMode();if(!original||epoch!==period()){epoch=period();activate(epoch===1)}document.body.classList.toggle("noel",festive);main.style.removeProperty("--c");phase('home');say(festive?'メリークリスマス！　帽子、足りたかな？':'あの影……こっちに来るよ！');main.innerHTML='<section class=start><h1><img alt="海天の神託" src="'+(festive?yuletide[1]:brandSrc)+'"></h1>'+(festive?'<div class=yule>聖夜の神託<small>CHRISTMAS　12.21 — 12.27</small></div>':'')+'</section><footer><div class=nav>'+(epoch===1?'<button class=switch onclick="changeSeason()">'+(festive?'通常版へ':'クリスマス版へ')+'</button>':'')+'<button onclick="album(true)">提供割合</button></div><div class=summons><button class="go one" onclick="draw(1)"><b>1</b>回召喚</button><div class=cta><small>10体目は <i>SR</i> 以上確定</small><button class=go onclick="draw()"><b>10</b>連召喚</button></div></div></footer>'}
 
 function draw(amount=10){if(epoch!==period()){home();return}document.body.dataset.single=amount===1?'yes':'no';cards=Array.from({length:amount===1?1:10},(_,j)=>pick(j));fresh=[];{for(let n of cards){fresh.push(!owned[n+1]);owned[n+1]=(owned[n+1]||0)+1}try{localStorage.setItem(seasonKey(),JSON.stringify(owned))}catch{}}
-countDraw(cards.length);best=Math.max(...cards.map(tier));planPromotions();idx=0;prev=-1
+countDraw(cards.length);best=Math.max(...cards.map(tier));planPromotions();algTime=hasBlessing(cards)?0:null;idx=0;prev=-1
 if(cards.includes(SECRET))noticeJTC();else startJourney()}
 function noticeJTC(){
 phase('notice');say('');sound();reset();g.clearRect(0,0,w,h)
@@ -1270,6 +1270,61 @@ function flare(x,y,s,c){glow(x,y,s,c);g.save();g.translate(x,y);g.scale(6,.062);
 let promo=null,steps=[],opening=[],extraTime=0
 const prism=['#ff737c','#ffd95a','#6bf6bd','#58e1ff','#9581ff','#ff87ed']
 const stepDuration=2.42,wideShot=.52
+
+let algTime=null
+function hasBlessing(list,random=Math.random){
+ return list.some(n=>n!==SECRET&&tier(n)===3)&&random()<.1
+}
+function algorim(t){
+ const ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}
+ const open=ease((t-.65)/.65),fade=ease(t/.45)*(1-ease((t-3)/.65)),burst=Math.exp(-((t-1)**2)*30)
+ const S=Math.min(w*.98,h*.92),gold='#ffe2a0'
+ g.save();g.globalAlpha=fade;g.fillStyle='rgba(3,8,35,.87)';g.fillRect(0,0,w,h)
+ g.translate(w/2,h*.46);g.globalCompositeOperation='lighter'
+ g.save();g.globalAlpha=fade*.26;g.rotate(t*.19)
+ for(let c of ['#fa4569','#ff9733','#ffda44','#38fdb6','#45ceff','#697aff','#e483ff']){
+  g.rotate(T/7);glow(.315*open*S,0,.34*S,c)
+ }
+ g.restore();g.scale(S,S)
+ const R=.29+.05*open+.14*(1-ease(t/.9))
+ g.save();g.rotate(t*.105);g.strokeStyle=gold
+ for(let j=0;j<3;j++){g.lineWidth=j===1?.002:.0007;g.beginPath();g.arc(0,0,R+j*.012,0,T);g.stroke()}
+ for(let i=0;i<120;i++){
+  g.rotate(T/120);g.fillStyle=gold;g.fillRect(0,R,.0014,i%5?.006:.023)
+  if(i%10===0)spark(0,R+.013,.018,'#ffedbe')
+ }
+ g.rotate(-t*.24)
+ for(let j=0;j<12;j++){
+  g.rotate(T/12);g.strokeStyle='#ffdc8699';g.lineWidth=.001;g.beginPath()
+  g.moveTo(0,R+.061);g.lineTo(.084,R-.011);g.lineTo(0,R-.052);g.lineTo(-.084,R-.011);g.closePath();g.stroke()
+ }
+ g.restore()
+ for(let i=0;i<175;i++){
+  const a=i*2.39996+t*.09,f=(i*.618+t*.19)%1,rho=t<1?(.1+f*.74)*(1-ease(t)):f*(.14+open*.85)
+  g.globalAlpha=fade*(1-f)*(.55+.45*Math.sin(t*5+i))
+  spark(Math.cos(a)*rho,Math.sin(a)*rho,.002+i%7*.0014,i%3?gold:'#cdfaff')
+ }
+ g.scale(1/S,1/S);g.globalAlpha=fade
+ flare(0,0,S*(.018+.09*ease(t)+burst*.25)*(1-open),gold)
+ if(open){
+  g.globalAlpha=fade*open;flare(0,-S*.175,S*.073,gold)
+  for(let sign of [-1,1])flare(sign*S*(.22+.18*open),0,S*.021,gold)
+  g.globalCompositeOperation='source-over';g.textAlign='center';g.textBaseline='middle'
+  const grad=g.createLinearGradient(0,-S*.069,0,S*.064)
+  ;['#ffda80','#fffde0','#fff6c1','#e59644','#fff6bd'].forEach((c,i)=>grad.addColorStop(i/4,c))
+  function title(str,y,size,c){
+   g.font='900 '+S*size+'px "Shippori Mincho B1","Yu Mincho",serif'
+   g.shadowColor='#090523';g.shadowBlur=S*.014;g.lineWidth=S*.005;g.strokeStyle='#462034';g.strokeText(str,0,y*S)
+   g.fillStyle=c;g.fillText(str,0,y*S)
+  }
+  title('星 海 の 祝 福',-.092,.032,'#fff0bb')
+  title('アルゴリム',.015,.122,grad)
+  g.globalAlpha*=ease((t-1.23)/.36)
+  title('✦　UR 確定　✦',.137,.048,'#fffbdc')
+ }
+ g.restore()
+}
+
 function planPromotions(random=rnd){
 steps=[];promo=null
 const chance=cards.length===1?[0,.31,.61,.84]:[0,.11,.38,.75]
@@ -1695,7 +1750,13 @@ if(u>=7.4+extraTime)openCard()}
 else if(state==='silent'&&u>1.65)reveal()
 else if(state==='card'&&auto&&!holdNew&&u>[2.15,2.65,3.65,5.1][tier(cards[idx])]+Math.max(0,crew[cards[idx]][0].length-14)*.07)next()
 if(dlg.open)return music();if(!festive&&state!=='card'&&state!=='result'&&state!=='silent')world(t,state==='fly'?elapsed:state==='home'?0:6.4,state==='home'?0:state==='fly'&&steps.length?Math.max(...cards.map((_,i)=>shown(i,u))):best);if((state==='silent'||state==='card')&&cards[idx]===SECRET){g.clearRect(0,0,w,h)}else{overlay(t,elapsed);if(document.body.classList.contains("noel"))snowfall(t);music()}if(festive)winterGL(t,elapsed)}
-document.addEventListener("visibilitychange",()=>{if(ctx)document.hidden?ctx.suspend():ctx.resume();clock=performance.now()});function tick(ms){let diff=Math.min(.35,Math.max(0,(ms-clock)*.001));clock=ms;elapsed+=diff;paint(ms*.001);requestAnimationFrame(tick)}
+document.addEventListener("visibilitychange",()=>{if(ctx)document.hidden?ctx.suspend():ctx.resume();clock=performance.now()});function tick(ms){let diff=Math.min(.35,Math.max(0,(ms-clock)*.001));clock=ms;if(state==='fly'&&algTime!==null&&elapsed+diff>=5.85){
+ if(!algTime){prev=2;say('');$('.caption').hidden=true}
+ elapsed=5.85;algTime+=diff
+ if(algTime>=3.65){algTime=null;$('.caption').hidden=false;say('アルゴリムって、きれいだね。')}
+}else elapsed+=diff
+paint(ms*.001)
+if(state==='fly'&&algTime>0)algorim(algTime);requestAnimationFrame(tick)}
 const gameURL='https://issonokoto.github.io/nauru-tidal-oracle/'
 let artSource
 function loadPrintAssets(){
