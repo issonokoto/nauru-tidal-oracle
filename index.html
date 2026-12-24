@@ -1130,8 +1130,16 @@ let brandSrc='';
 function home(){restoreMode();if(!original||epoch!==period()){epoch=period();activate(epoch===1)}document.body.classList.toggle("noel",festive);main.style.removeProperty("--c");phase('home');say(festive?'メリークリスマス！　帽子、足りたかな？':'あの影……こっちに来るよ！');main.innerHTML='<section class=start><h1><img alt="海天の神託" src="'+(festive?yuletide[1]:brandSrc)+'"></h1>'+(festive?'<div class=yule>聖夜の神託<small>CHRISTMAS　12.21 — 12.27</small></div>':'')+'</section><footer><div class=nav>'+(epoch===1?'<button class=switch onclick="changeSeason()">'+(festive?'通常版へ':'クリスマス版へ')+'</button>':'')+'<button onclick="album(true)">提供割合</button></div><div class=summons><button class="go one" onclick="draw(1)"><b>1</b>回召喚</button><div class=cta><small>10体目は <i>SR</i> 以上確定</small><button class=go onclick="draw()"><b>10</b>連召喚</button></div></div></footer>'}
 
 function draw(amount=10){if(epoch!==period()){home();return}document.body.dataset.single=amount===1?'yes':'no';cards=Array.from({length:amount===1?1:10},(_,j)=>pick(j));fresh=[];{for(let n of cards){fresh.push(!owned[n+1]);owned[n+1]=(owned[n+1]||0)+1}try{localStorage.setItem(seasonKey(),JSON.stringify(owned))}catch{}}
-countDraw(cards.length);best=Math.max(...cards.map(tier));planPromotions();algTime=hasBlessing(cards)?0:null;idx=0;prev=-1
-if(cards.includes(SECRET))noticeJTC();else startJourney()}
+countDraw(cards.length);best=Math.max(...cards.map(tier));planPromotions();idx=0;prev=-1
+if(!hasBlessing(cards))return afterBlessing()
+phase('blessing');main.replaceChildren();say('');sound();reset();clock=performance.now()
+paintBlessing()
+}
+function afterBlessing(){if(cards.includes(SECRET))noticeJTC();else startJourney()}
+function paintBlessing(){
+ g.clearRect(0,0,w,h)
+ algorim(.22+elapsed)
+}
 function noticeJTC(){
 phase('notice');say('');sound();reset();g.clearRect(0,0,w,h)
 main.innerHTML='<section class="dispatch" role="status"><div class="letter"><div class="seal000">極秘</div><small>人事部発令　第〇〇〇号</small><h2>' + (festive?'聖夜も通常出勤':'緊急人事通達') + '</h2><p>概念ＪＴＣ人事部</p><b>召喚確定</b></div><div class="signal">✦　S E C R E T　✦</div></section>'
@@ -1271,13 +1279,13 @@ let promo=null,steps=[],opening=[],extraTime=0
 const prism=['#ff737c','#ffd95a','#6bf6bd','#58e1ff','#9581ff','#ff87ed']
 const stepDuration=2.42,wideShot=.52
 
-let algTime=null
+
 function hasBlessing(list,random=Math.random){
  return list.some(n=>n!==SECRET&&tier(n)===3)&&random()<.1
 }
 function algorim(t){
  const ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}
- const open=ease((t-.65)/.65),fade=ease(t/.45)*(1-ease((t-3)/.65)),burst=Math.exp(-((t-1)**2)*30)
+ const open=ease((t-.65)/.65),fade=ease(t/.32)*(1-ease((t-3)/.65)),burst=Math.exp(-((t-1)**2)*30)
  const S=Math.min(w*.98,h*.92),gold='#ffe2a0'
  g.save();g.globalAlpha=fade;g.fillStyle='rgba(3,8,35,.87)';g.fillRect(0,0,w,h)
  g.translate(w/2,h*.46);g.globalCompositeOperation='lighter'
@@ -1319,7 +1327,7 @@ function algorim(t){
   }
   title('星 海 の 祝 福',-.092,.032,'#fff0bb')
   title('アルゴリム',.015,.122,grad)
-  g.globalAlpha*=ease((t-1.23)/.36)
+  g.globalAlpha*=ease((t-.78)/.32)
   title('✦　UR 確定　✦',.137,.048,'#fffbdc')
  }
  g.restore()
@@ -1750,13 +1758,12 @@ if(u>=7.4+extraTime)openCard()}
 else if(state==='silent'&&u>1.65)reveal()
 else if(state==='card'&&auto&&!holdNew&&u>[2.15,2.65,3.65,5.1][tier(cards[idx])]+Math.max(0,crew[cards[idx]][0].length-14)*.07)next()
 if(dlg.open)return music();if(!festive&&state!=='card'&&state!=='result'&&state!=='silent')world(t,state==='fly'?elapsed:state==='home'?0:6.4,state==='home'?0:state==='fly'&&steps.length?Math.max(...cards.map((_,i)=>shown(i,u))):best);if((state==='silent'||state==='card')&&cards[idx]===SECRET){g.clearRect(0,0,w,h)}else{overlay(t,elapsed);if(document.body.classList.contains("noel"))snowfall(t);music()}if(festive)winterGL(t,elapsed)}
-document.addEventListener("visibilitychange",()=>{if(ctx)document.hidden?ctx.suspend():ctx.resume();clock=performance.now()});function tick(ms){let diff=Math.min(.35,Math.max(0,(ms-clock)*.001));clock=ms;if(state==='fly'&&algTime!==null&&elapsed+diff>=5.85){
- if(!algTime){prev=2;say('');$('.caption').hidden=true}
- elapsed=5.85;algTime+=diff
- if(algTime>=3.65){algTime=null;$('.caption').hidden=false;say('アルゴリムって、きれいだね。')}
-}else elapsed+=diff
-paint(ms*.001)
-if(state==='fly'&&algTime>0)algorim(algTime);requestAnimationFrame(tick)}
+document.addEventListener("visibilitychange",()=>{if(ctx)document.hidden?ctx.suspend():ctx.resume();clock=performance.now()});function tick(ms){let diff=Math.min(.35,Math.max(0,(ms-clock)*.001));clock=ms;elapsed+=diff
+if(state==='blessing'){
+ if(elapsed<3.43)paintBlessing()
+ else{g.clearRect(0,0,w,h);afterBlessing()}
+}else paint(ms*.001)
+requestAnimationFrame(tick)}
 const gameURL='https://issonokoto.github.io/nauru-tidal-oracle/'
 let artSource
 function loadPrintAssets(){
