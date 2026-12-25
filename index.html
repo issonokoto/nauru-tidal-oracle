@@ -241,7 +241,7 @@ body.noel[data-s=fly] #veil,body.noel[data-s=silent]:not(.rejected) #veil{backgr
 body.noel[data-s=result] #veil{background:#09051bb0}
 body.noel[data-s=card]:not(.rejected) #veil{background:radial-gradient(ellipse at 50% 38%,#1e164426,#08052499 55%,#04041eed),linear-gradient(0deg,#00001edd,transparent 55%)!important}
 @media(max-aspect-ratio:1/1){body.noel[data-s=home] #veil{background:linear-gradient(0deg,#000420cc,transparent 41%,#05041955)}}
-</style>
+body[data-s=gift] main{background:radial-gradient(ellipse,#c58c53,#18333699 52%,#080e24aa);padding-bottom:6vh}body[data-s=gift] main canvas,dialog.exModal canvas{position:static;display:block;width:min(78vw,49dvh);height:auto;margin:0 auto 1vh;box-shadow:0 0 5vh #ffdf9080;animation:exRise .85s ease-out both}@keyframes exRise{from{transform:perspective(1200px) rotateY(-80deg) scale(.35);filter:brightness(4)}}dialog.exModal[open]{display:block;text-align:center;width:fit-content;height:auto;padding:2vh;background:#051820}.exTag{background:linear-gradient(115deg,#82202d,#0a4738);border:1px solid #ffdc87;color:#fff3ce;font-size:clamp(10px,2vh,17px);padding:.35em 1em}body[data-s=result] main:has(.exTag){gap:1vh}@media(max-aspect-ratio:1/1){body[data-s=gift] main{padding-bottom:12vh}}</style>
 <canvas></canvas><div id=veil></div><canvas id=light></canvas><header><button id=snd>音を出す</button><div id="community">みんなの累計召喚数<b id="globalCount">…</b></div><button id=book>図鑑</button></header><main>星を集めています…</main><aside></aside><dialog></dialog>
 <script>
 const crew=[],SECRET=-1
@@ -1129,9 +1129,10 @@ function phase(s){clearTimeout(revealTimer);if(!['card','silent'].includes(s))ho
 let brandSrc='';
 function home(){restoreMode();if(!original||epoch!==period()){epoch=period();activate(epoch===1)}document.body.classList.toggle("noel",festive);main.style.removeProperty("--c");phase('home');say(festive?'メリークリスマス！　帽子、足りたかな？':'あの影……こっちに来るよ！');main.innerHTML='<section class=start><h1><img alt="海天の神託" src="'+(festive?yuletide[1]:brandSrc)+'"></h1>'+(festive?'<div class=yule>聖夜の神託<small>CHRISTMAS　12.21 — 12.27</small></div>':'')+'</section><footer><div class=nav>'+(epoch===1?'<button class=switch onclick="changeSeason()">'+(festive?'通常版へ':'クリスマス版へ')+'</button>':'')+'<button onclick="album(true)">提供割合</button></div><div class=summons><button class="go one" onclick="draw(1)"><b>1</b>回召喚</button><div class=cta><small>10体目は <i>SR</i> 以上確定</small><button class=go onclick="draw()"><b>10</b>連召喚</button></div></div></footer>'}
 
-function draw(amount=10){if(epoch!==period()){home();return}document.body.dataset.single=amount===1?'yes':'no';cards=Array.from({length:amount===1?1:10},(_,j)=>pick(j));fresh=[];{for(let n of cards){fresh.push(!owned[n+1]);owned[n+1]=(owned[n+1]||0)+1}try{localStorage.setItem(seasonKey(),JSON.stringify(owned))}catch{}}
+function draw(amount=10){if(epoch!==period()){home();return}document.body.dataset.single=amount===1?'yes':'no';cards=Array.from({length:amount===1?1:10},(_,j)=>pick(j));fresh=[];exWon=exPending=exRoll(cards.length);if(exWon)owned.ex=(owned.ex||0)+1;{for(let n of cards){fresh.push(!owned[n+1]);owned[n+1]=(owned[n+1]||0)+1}try{localStorage.setItem(seasonKey(),JSON.stringify(owned))}catch{}}
 countDraw(cards.length);best=Math.max(...cards.map(tier));planPromotions();idx=0;prev=-1
-if(!hasBlessing(cards))return afterBlessing()
+if(exWon)return exStart('omen');exContinue()}
+function exContinue(){if(!hasBlessing(cards))return afterBlessing()
 phase('blessing');main.replaceChildren();say('');sound();reset();clock=performance.now()
 paintBlessing()
 }
@@ -1177,7 +1178,7 @@ main.onclick=next
 }
 function next(){if(state!=='card'||(holdNew&&elapsed<1.25))return;holdNew=false;if(idx===cards.length-1)finish();else{idx++;openCard()}}
 function tile(n,j,isNew=false,dim=false){return '<button class=card data-special="'+(n===SECRET)+'" data-k="'+tier(n)+'" style="--c:'+color[tier(n)]+';animation-delay:'+j*.078+'s;'+(dim?'filter:grayscale(1);opacity:.46':'')+'" onclick="inspect('+n+')" aria-label="'+crew[n][0]+'">'+sprite(n)+'<strong>'+rarity(n)+'</strong><em>No. '+serial(n)+'</em>'+(isNew?'<b>NEW</b>':'')+'</button>'}
-function finish(){reset();choir(146.83,0,3.7,.031);strings(146.83,[0,7,12,16,23],0,3.5);phase('result');say('');returnAlbum=false;[294,440,587,740,880].forEach((f,i)=>bell(f,i*.1,.1));main.innerHTML='<small>召喚結果</small><div class=grid>'+cards.map((n,j)=>tile(n,j,fresh[j])).join('')+'</div><div class=shareRow><span class=tally>新しい仲間　'+fresh.slice(0,cards.length).filter(Boolean).length+'体</span><button onclick="printPicture(&quot;result&quot;)"><svg viewBox="0 0 24 24"><path d="M11 2h2v11l4-4 1.5 1.5L12 17l-6.5-6.5L7 9l4 4zM3 15h2v5h14v-5h2v7H3z"/></svg>結果を保存</button><button onclick="printPicture(&quot;x&quot;)" aria-label="Xに投稿"><svg viewBox="0 0 24 24"><path d="M2 2h6.6l5.1 7 6-7H22l-7.2 8.4L23 22h-6.6l-5.5-7.6L4.4 22H2l7.8-9L2 2zm3.4 1.7L17.3 20h2.2L7.7 3.7z"/></svg>に投稿</button></div><div class=resultNav><button onclick="home()">' + (festive?'聖夜の広場に戻る':'海天の門に戻る') + '</button><button class=go onclick="draw('+cards.length+')">もう一度 '+(cards.length===1?'1回':'10連')+'</button></div>'}
+function finish(){if(exPending){exPending=false;return exStart('fusion')}reset();choir(146.83,0,3.7,.031);strings(146.83,[0,7,12,16,23],0,3.5);phase('result');say('');returnAlbum=false;[294,440,587,740,880].forEach((f,i)=>bell(f,i*.1,.1));main.innerHTML=(exWon?'<button class=exTag onclick="exView()">✦ EX 概念クリスマス ＋1　見る</button>':'<small>召喚結果</small>')+'<div class=grid>'+cards.map((n,j)=>tile(n,j,fresh[j])).join('')+'</div><div class=shareRow><span class=tally>新しい仲間　'+fresh.slice(0,cards.length).filter(Boolean).length+'体</span><button onclick="printPicture(&quot;result&quot;)"><svg viewBox="0 0 24 24"><path d="M11 2h2v11l4-4 1.5 1.5L12 17l-6.5-6.5L7 9l4 4zM3 15h2v5h14v-5h2v7H3z"/></svg>結果を保存</button><button onclick="printPicture(&quot;x&quot;)" aria-label="Xに投稿"><svg viewBox="0 0 24 24"><path d="M2 2h6.6l5.1 7 6-7H22l-7.2 8.4L23 22h-6.6l-5.5-7.6L4.4 22H2l7.8-9L2 2zm3.4 1.7L17.3 20h2.2L7.7 3.7z"/></svg>に投稿</button></div><div class=resultNav><button onclick="home()">' + (festive?'聖夜の広場に戻る':'海天の門に戻る') + '</button><button class=go onclick="draw('+cards.length+')">もう一度 '+(cards.length===1?'1回':'10連')+'</button></div>'}
 const odds=[[64.99,25,8,2,.01],[0,79.99,16,4,.01]]
 function pick(j,random=rnd){let v=Math.floor(random()*10000),k=3,p=odds[+(j===9)]
 if(v<Math.round(p[4]*100))return SECRET
@@ -1192,7 +1193,7 @@ function rates(){
 const head='<tr><th scope=col>項目</th><th scope=col>単発・1〜9体目</th><th scope=col>10体目</th></tr>'
 const row=(label,k,d=1)=>'<tr><th scope=row>'+label+'</th>'+odds.map(p=>'<td>'+(d===1?p[k]:(p[k]/d).toFixed(5))+'%</td>').join('')+'</tr>'
 const ranks=[3,2,1,0]
-panel('rates',festive?'聖夜の提供割合':'提供割合','<article><h3>レア度別提供割合</h3><table>'+head.replace('項目','レア度')+row('SECRET',4)+ranks.map(k=>row(names[k],k)).join('')+'</table><p>単発は10連の1〜9体目と同じ割合です。10連の10体目はSR以上が確定します。昇格演出を含む最終的な提供割合を表示しています。SECRETは全枠で0.01%です。通常図鑑の達成数には含まれません。各枠は独立して抽選され、同じキャラクターが複数回出る場合があります。</p><h3>キャラクター別提供割合</h3><p>各列は1枠あたりの確率です。同じレア度のキャラクターは均等に抽選されます。小数第6位を四捨五入しているため、合計が100%にならない場合があります。</p><table><caption>SECRET　全1種</caption>'+head.replace('項目','キャラクター名')+row(count(SECRET)?crew[SECRET][0]:'非公開（獲得後に表示）',4)+'</table>'+ranks.map(k=>'<table><caption>'+names[k]+'　全'+pool[k].length+'種</caption>'+head.replace('項目','キャラクター名')+pool[k].map(n=>row(crew[n][0],k,pool[k].length)).join('')+'</table>').join('')+'</article>')
+panel('rates',festive?'聖夜の提供割合':'提供割合','<article>'+(festive?'<p>12月27日 23:59まで（日本時間）聖夜10連限定。通常の10枠とは別に、毎回5％で EX「概念クリスマス」が11体目に出現します。単発は対象外です。</p>':'')+'<h3>レア度別提供割合</h3><table>'+head.replace('項目','レア度')+row('SECRET',4)+ranks.map(k=>row(names[k],k)).join('')+'</table><p>単発は10連の1〜9体目と同じ割合です。10連の10体目はSR以上が確定します。昇格演出を含む最終的な提供割合を表示しています。SECRETは全枠で0.01%です。通常図鑑の達成数には含まれません。各枠は独立して抽選され、同じキャラクターが複数回出る場合があります。</p><h3>キャラクター別提供割合</h3><p>各列は1枠あたりの確率です。同じレア度のキャラクターは均等に抽選されます。小数第6位を四捨五入しているため、合計が100%にならない場合があります。</p><table><caption>SECRET　全1種</caption>'+head.replace('項目','キャラクター名')+row(count(SECRET)?crew[SECRET][0]:'非公開（獲得後に表示）',4)+'</table>'+ranks.map(k=>'<table><caption>'+names[k]+'　全'+pool[k].length+'種</caption>'+head.replace('項目','キャラクター名')+pool[k].map(n=>row(crew[n][0],k,pool[k].length)).join('')+'</table>').join('')+'</article>')
 }
 let chosen=0,category=-1
 const serial=n=>n===SECRET?'000':String(n+1).padStart(2,'0'), count=n=>owned[n+1]||0
@@ -1201,13 +1202,13 @@ if(r)return rates()
 if(view===null)view=festive;category=-1
 chosen=n??(count(chosen)?chosen:Math.max(0,crew.findIndex((_,i)=>count(i))))
 let total=crew.filter((_,i)=>count(i)).length
-panel('archive',festive?'聖夜図鑑':'ナウル図鑑','<div class=folio><section id=plate></section><section class=index><div class=progress>'+(period()||festive?'<button class=switch onclick="flipBook()">'+(festive?'通常版へ':'クリスマス版へ')+'</button>':'')+'<button class=erase onclick="confirmReset()">図鑑をリセット</button> <meter value="'+total+'" max="'+crew.length+'"></meter> '+total+' / '+crew.length+'</div><nav>'+['すべて','UR','SSR','SR','R'].map((v,i)=>'<button onclick="filterBook('+[-1,3,2,1,0][i]+')">'+v+'</button>').join('')+'</nav><div id=shelf></div><div class=credit>ナウル共和国政府観光局「ナウルキャラクター図鑑」をもとに再描画した非公式ファン作品</div></section></div>')
+panel('archive',festive?'聖夜図鑑':'ナウル図鑑','<div class=folio><section id=plate></section><section class=index><div class=progress>'+(period()||festive||books[1].ex?'<button class=switch onclick="flipBook()">'+(festive?'通常版へ':'クリスマス版へ')+'</button>':'')+'<button class=erase onclick="confirmReset()">図鑑をリセット</button> <meter value="'+total+'" max="'+crew.length+'"></meter> '+total+' / '+crew.length+'</div><nav>'+['すべて','UR','SSR','SR','R'].map((v,i)=>'<button onclick="filterBook('+[-1,3,2,1,0][i]+')">'+v+'</button>').join('')+(festive&&owned.ex?'<button onclick="exView()">EX ×'+owned.ex+'</button>':'')+'</nav><div id=shelf></div><div class=credit>ナウル共和国政府観光局「ナウルキャラクター図鑑」をもとに再描画した非公式ファン作品</div></section></div>')
 let keep=document.createElement('button');keep.className='keep';keep.onclick=()=>printPicture('book');dlg.querySelector('.bar h2').after(keep);dlg.classList.toggle('winter',festive)
 filterBook(-1)
 }
 function confirmReset(){
 let total=crew.reduce((v,c,i)=>v+count(i),count(SECRET))
-panel('confirm','図鑑をリセット','<article><h2>' + (festive?'クリスマス版':'通常版') + 'の記録を消しますか？</h2><p>このブラウザで集めた '+(progress()+Number(!!count(SECRET)))+' 種類、計 '+total+' 体の獲得記録をすべて消します。元に戻すことはできません。</p><button autofocus onclick="album()">キャンセル</button> <button class=danger onclick="eraseBook()">記録を消す</button></article>')
+panel('confirm','図鑑をリセット','<article><h2>' + (festive?'クリスマス版':'通常版') + 'の記録を消しますか？</h2><p>このブラウザで集めた '+(progress()+Number(!!count(SECRET))+Number(!!owned.ex))+' 種類、計 '+(total+(owned.ex||0))+' 体の獲得記録をすべて消します。元に戻すことはできません。</p><button autofocus onclick="album()">キャンセル</button> <button class=danger onclick="eraseBook()">記録を消す</button></article>')
 }
 function eraseBook(){
 try{localStorage.removeItem(seasonKey())}catch{if(localStorageAvailable()){dlg.querySelector('p').innerText='記録を消せませんでした。ブラウザの保存設定をご確認ください。';return}}
@@ -1237,7 +1238,7 @@ $('#plate').style.setProperty('--stage','var(--n'+(k+2)+')');$('#plate').innerHT
 function turn(dir){let a=Array.from(dlg.querySelectorAll('.seal'),e=>+e.dataset.id);selectEntry(a[(a.indexOf(chosen)+dir+a.length)%a.length])}
 dlg.onkeydown=e=>{if(dlg.classList.contains('archive')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)}}
 
-function skipKnown(){
+function skipKnown(){if(state==='fusion')return exShow();if(state==='gift')return finish();if(state==='omen'){g.clearRect(0,0,w,h);return exContinue()}
  if(state==='card'&&holdNew)return next()
  if(state==='silent'&&fresh[idx]){holdNew=true;return}
  if(state==='card'&&fresh[idx]&&elapsed<1.25){
@@ -1759,7 +1760,7 @@ else if(state==='silent'&&u>1.65)reveal()
 else if(state==='card'&&auto&&!holdNew&&u>[2.15,2.65,3.65,5.1][tier(cards[idx])]+Math.max(0,crew[cards[idx]][0].length-14)*.07)next()
 if(dlg.open)return music();if(!festive&&state!=='card'&&state!=='result'&&state!=='silent')world(t,state==='fly'?elapsed:state==='home'?0:6.4,state==='home'?0:state==='fly'&&steps.length?Math.max(...cards.map((_,i)=>shown(i,u))):best);if((state==='silent'||state==='card')&&cards[idx]===SECRET){g.clearRect(0,0,w,h)}else{overlay(t,elapsed);if(document.body.classList.contains("noel"))snowfall(t);music()}if(festive)winterGL(t,elapsed)}
 document.addEventListener("visibilitychange",()=>{if(ctx)document.hidden?ctx.suspend():ctx.resume();clock=performance.now()});function tick(ms){let diff=Math.min(.35,Math.max(0,(ms-clock)*.001));clock=ms;elapsed+=diff
-if(state==='blessing'){
+if(state==='omen'){if(elapsed<2.5)exScene(elapsed);else{g.clearRect(0,0,w,h);exContinue()}}else if(state==='fusion'){if(elapsed<6.8)exScene(elapsed);else exShow()}else if(state==='gift'){}else if(state==='blessing'){
  if(elapsed<3.43)paintBlessing()
  else{g.clearRect(0,0,w,h);afterBlessing()}
 }else paint(ms*.001)
@@ -1865,7 +1866,7 @@ function cleanPrint(){printToken++;if(printUrl)URL.revokeObjectURL(printUrl);pri
 printDlg.onclose=()=>{if(!printDlg.open){cleanPrint();printDlg.replaceChildren()}}
 function composeX(list){
 let summary=list.length===1?'【'+rarity(list[0])+'】'+crew[list[0]][0]+'を召喚！':'10連召喚の結果は…\n'+['SECRET',...names.slice().reverse()].map(rank=>{let hits=list.filter(n=>rarity(n)===rank).length;return hits?rank+' × '+hits:''}).filter(Boolean).join('　')
-let text='『海天の神託』'+(festive?'聖夜の神託':'')+'\n'+summary+'\n#海天の神託 '+(festive?'#聖夜の神託 ':'')+'#ナウル\n'
+let text='『海天の神託』'+(festive?'聖夜の神託':'')+'\n'+summary+(exWon&&list.length===10?'\n✦ EX 概念クリスマス ＋1':'')+'\n#海天の神託 '+(festive?'#聖夜の神託 ':'')+'#ナウル\n'
 return {text,link:'https://x.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(gameURL)}
 }
 async function printPicture(mode){
@@ -1880,7 +1881,7 @@ printDlg.showModal()
 const el=s=>printDlg.querySelector(s),hint=el('p')
 function action(text,fn){let b=document.createElement('button');b.textContent=text;b.onclick=fn;el('.actions').append(b);return b}
 try{
-const out=await renderPrint(list,marks,collection)
+let out=await renderPrint(list,marks,collection);if(!collection&&exWon)out=exCombine(out)
 const blob=await new Promise(resolve=>out.toBlob(resolve,'image/png'))
 if(!blob)throw Error('PNG')
 if(token!==printToken||!printDlg.open)return
@@ -1932,6 +1933,137 @@ function refreshCount(){if(!document.hidden&&state==='home')countDraw()}
 setInterval(refreshCount,60000)
 document.addEventListener('visibilitychange',refreshCount)
 window.addEventListener('online',refreshCount)
+let exWon=false,exPending=false
+const exTitle='概念クリスマス',exName=['サンタ','トナカイ','煙突','プレゼント','ソリ','クリスマスツリー']
+function exRoll(num,random=rnd){return festive&&period()===1&&num===10&&random()<.05}
+function exStart(mode){
+ phase(mode);main.replaceChildren();say('');sound();reset();clock=performance.now()
+ bell(293.66,0,.19);bell(146.83,.04,.17)
+ choir(146.83,0,3,.044)
+ for(let i=0;i<6;i++)bell(587.33,i*(mode==='omen'?.19:.76),.066)
+ if(mode==='fusion'){
+ strings(146.83,[0,7,12,16],0,5);strings(110,[0,7,14,19],4,2.6)
+ play(200,4.8,1.65,.34,'air',1.5,7600)
+ }
+ exScene(0)
+}
+function exCard(){
+ const c=document.createElement('canvas');c.width=900;c.height=1200
+ const p=c.getContext('2d'),gold='#ffdf97'
+ let bg=p.createRadialGradient(450,480,5,450,490,760)
+ ;['#fff9dc','#fae1a4','#ab5a30','#550c20','#082324'].forEach((v,i)=>bg.addColorStop(i/4,v))
+ p.fillStyle=bg;p.fillRect(0,0,900,1200)
+ p.translate(450,493)
+ for(let i=0;i<96;i++){p.rotate(T/96);p.fillStyle='#ffefaf20';p.beginPath();p.moveTo(0,0);p.lineTo(-13,820);p.lineTo(13,820);p.fill()}
+ for(let j of [347,355,384,390]){p.strokeStyle=gold;p.lineWidth=2;p.beginPath();p.arc(0,0,j,0,T);p.stroke()}
+ for(let i=0;i<24;i++){p.rotate(T/24);frost(p,0,368,i%3?10:22,0,gold)}
+ p.setTransform(1,0,0,1,0,0)
+ for(let i=0;i<155;i++){p.fillStyle=i%3?gold:'#fff';p.fillRect(42+i*267.1%813,40+i*i*17.67%1114,2+i%5,2+i%5)}
+ for(let i of [14,22,38]){p.strokeStyle=gold;p.lineWidth=i===22?6:2;p.strokeRect(i,i,900-2*i,1200-2*i)}
+ for(let x of [82,818])for(let y of [80,1120])frost(p,x,y,35,.1,gold)
+ p.save();p.translate(450,492);p.scale(1.39,1.39);p.translate(-274,-659)
+ p.lineCap=p.lineJoin='round';p.shadowColor='#fff4d2';p.shadowBlur=9
+ function path(d,color,w=13,fill=false){let a=new Path2D(d);p.strokeStyle=color;p.lineWidth=w;if(fill){p.fillStyle='#fffefa';p.fill(a)}p.stroke(a)}
+ const red='#ed1621',green='#008124',brown='#965e36',yellow='#d2ac31'
+ path('M84 482L83 698L149 734','#74401d',48);path('M56 480H113','#84512d',48)
+ path('M146 457Q185 472 190 495L134 516Q151 491 190 495L196 431 M190 495Q213 534 245 559 M369 557L436 510L433 464 M441 510L487 486 M441 510L491 542 M195 802L199 865 M393 808L392 868 M183 858H433L437 911H346L348 860 M255 863L254 908L181 901L183 858',brown)
+ for(let x of [112,426]){p.save();p.translate(x,x===112?610:626);path('M0 0L72 -2L74 62L0 64Z M40 0V63 M1 31H72','#bd350e',12,true);p.restore()}
+ path('M279 509L258 503Q240 474 244 448Q277 410 310 406Q349 402 382 445L383 477Q374 511 343 525',red)
+ path('M291 460C274 431 333 422 339 457Q339 488 302 476Z',yellow,13,true)
+ path('M295 493L262 540L123 789L289 789Q298 775 290 681Q246 692 251 648L295 644Z',green,13,true)
+ path('M308 490L351 544L464 787L311 788L306 677L344 675Q359 663 360 638L308 637Z',red,13,true)
+ path('M257 608Q268 595 281 598 M337 598Q350 595 361 607 M217 740L216 713Q232 703 248 724Q243 740 217 740 M357 738Q343 709 371 699Q392 704 386 738Z',yellow)
+ p.restore()
+ let band=p.createLinearGradient(0,865,0,1160);band.addColorStop(0,'#07433e00');band.addColorStop(.23,'#064338');band.addColorStop(1,'#031c20')
+ p.fillStyle=band;p.fillRect(40,865,820,294)
+ function label(v,y,size){p.font='900 '+size+'px "Shippori Mincho B1","Yu Mincho",serif';p.fillStyle=gold;p.textAlign='center';p.shadowColor='#310519';p.shadowBlur=8;p.fillText(v,450,y)}
+ label('✦   E X   ✦',123,67);label('聖 夜 限 定　｜　概 念 錬 成',965,31);label(exTitle,1058,76);label('海天の神託　　CHRISTMAS  2026',1120,25)
+ return c
+}
+function exModels(){
+ const all=Array.from({length:6},()=>[]),R='#c82039',G='#067050',W='#fff7da',Y='#fbc04c',B='#98502d',K='#301633'
+ let i=0
+ const ball=(x,y,z,r,c)=>all[i].push([x,y,z,r,c])
+ function rod(x,y,X,Y,r,c,z=0){let n=Math.ceil(Math.hypot(X-x,Y-y)/r);for(let j=0;j<=n;j++)ball(x+(X-x)*j/n,y+(Y-y)*j/n,z,r,c)}
+ for(let d of [-1,1]){ball(d*12,32,0,10,K);rod(d*16,0,d*28,13,8,R);ball(d*29,15,1,7,W)}
+ ball(0,10,0,23,R);ball(0,-11,3,19,W);ball(0,-17,11,14,'#ffb780')
+ for(let d of [-1,1])ball(d*6,-17,23,2,K)
+ for(let j=0;j<8;j++)ball(j*2,-30-j*2,0,16-j*1.7,R)
+ rod(-15,-27,15,-27,5,W,12);ball(22,-43,1,6,W);ball(0,14,23,5,Y)
+ i++;for(let d of [-1,1]){rod(d*12,-6,d*28,-38,3,Y);rod(d*22,-28,d*17,-40,3,Y);rod(d*20,-22,d*36,-26,3,Y);ball(d*21,-4,0,9,B)}
+ ball(0,9,0,23,B);ball(0,21,15,15,W);ball(0,16,29,8,R);for(let d of [-1,1])ball(d*9,4,21,3,K)
+ i++;for(let y=-2;y<=2;y++)for(let x=-1;x<=1;x++)rod(x*15-5,y*13,x*15+5,y*13,7,(x+y)%2?B:R)
+ rod(-27,-31,27,-31,8,W);rod(-22,33,22,33,5,Y)
+ i++;for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++)rod(x*10,-19,x*10,22,7,x*z===0?Y:R,z*10)
+ for(let d of [-1,1]){ball(11*d,-29,0,11,Y);rod(d*16,-25,d*4,-21,4,Y)}
+ i++;for(let z of [-10,10]){rod(-34,24,30,24,3,Y,z);rod(30,24,40,13,3,Y,z);for(let x of [-20,17])rod(x,22,x,10,3,Y,z)}
+ rod(-28,6,26,6,9,R);rod(-28,6,-34,-20,7,R);rod(-33,-23,-26,-23,4,Y);ball(-6,-9,0,12,G);ball(13,-6,0,10,Y)
+ i++;rod(0,12,0,34,6,B);for(let j=0;j<3;j++){ball(0,12-j*16,0,22-j*4,G);for(let k=0;k<10;k++){let a=k*T/10+j;ball(Math.sin(a)*(23-j*5),20-j*16,Math.cos(a)*(23-j*5),9-j,G);if(k%2)ball(Math.sin(a)*(30-j*5),19-j*16,Math.cos(a)*(30-j*5),4,k%3?Y:R)}}ball(0,-38,0,8,Y)
+ return all
+}
+const exParts=exModels()
+
+function exScene(t){
+ const intro=state==='omen',k=intro?0:Math.min(1,Math.max(0,(t-4.7)/1.8)),a=t*.36+5*k*k,R=r*.31*(1-k*k),gold='#ffdf93'
+ g.save();g.translate(w/2,h*.48)
+ let bg=g.createRadialGradient(0,0,0,0,0,r*.81)
+ ;['#55203a','#191735','#031221','#01040f'].forEach((c,j)=>bg.addColorStop(j/3,c))
+ g.fillStyle=bg;g.fillRect(-w,-h,w*2,h*2)
+ g.globalCompositeOperation='lighter'
+ g.globalAlpha=.39;glow(-r*.4,0,r*.59,'#009975');glow(r*.4,0,r*.59,'#b01b22')
+ for(let [x,y,z,b] of stars){g.globalAlpha=.4+.35*Math.sin(t*3+b*24);spark((x-.5)*w,((y+t*.04)%1-.48)*h,1+z*z*r*.004,gold)}
+ g.globalAlpha=.57
+ for(let i=0;i<4;i++){
+ g.save();g.rotate((i%2?1:-1)*a*.65)
+ let radius=r*[.208,.224,.386,.393][i]
+ g.strokeStyle=gold;g.lineWidth=.7;g.beginPath();g.arc(0,0,radius,0,T);g.stroke()
+ for(let j=0;j<72;j++){g.rotate(T/72);if(j%6===0&&i%2)frost(g,radius,0,r*.017,t*.4,gold);else g.fillRect(radius,0,j%3?2:5,1)}
+ g.restore()}
+ for(let j=0;j<6;j++){
+ let b=a+j*T/6-PI/2,x=R*Math.cos(b),y=R*Math.sin(b),c=j%2?'#ff6748':'#4effbc'
+ g.globalAlpha=.45;g.strokeStyle=gold;g.beginPath();g.moveTo(x,y);g.lineTo(R*Math.cos(b+T/3),R*Math.sin(b+T/3));g.stroke()
+ g.globalAlpha=.65;glow(x,y,r*.165,c);g.globalAlpha=1
+ if(intro){flare(x,y,r*(.043+.04*Math.exp(-24*(t-j*.19)**2)),gold);continue}
+ let u=1.1*Math.sin(2*t+j)*.58,scale=r*.00194*(1-k)*Math.min(1,.25+Math.max(0,t-j*.36)*2.6)
+ g.save();g.translate(x,y);g.scale(scale,scale);g.globalCompositeOperation='source-over'
+ for(let [X,Y,Z,s,col] of exParts[j].map(([X,Y,Z,s,col])=>[X*Math.cos(u)+Z*Math.sin(u),Y,Z*Math.cos(u)-X*Math.sin(u),s,col]).sort((p,q)=>p[2]-q[2])){
+ let d=180/(180-Z),l=X*d,m=Y*d,v=s*d
+ let q=g.createRadialGradient(l-v*.32,m-v*.45,0,l,m,v)
+ q.addColorStop(0,'#fff4db');q.addColorStop(.29,col);q.addColorStop(.9,col);q.addColorStop(1,'#341324')
+ g.fillStyle=q;g.beginPath();g.arc(l,m,v,0,T);g.fill()
+ }
+ g.restore()
+ }
+ g.globalAlpha=1;flare(0,-r*.125,r*.039,gold)
+ g.textAlign='center';g.shadowColor='#ffac4e';g.shadowBlur=14
+ function label(v,y,size){g.font='900 '+size*r+'px "Shippori Mincho B1","Yu Mincho",serif';g.fillStyle='#fff3c8';g.fillText(v,0,y*r)}
+ label(intro?'聖夜の奇跡':'概 念 錬 成',.002,.061)
+ label(intro?'ＥＸ 確定　＋１':t<4.7?exName[Math.floor(t/.79)]:'聖夜、顕現',.084,.036)
+ if(k>0){glow(0,0,r*k**6*1.45,'#ffecaf');g.fillStyle='rgba(255,249,219,'+k**10+')';g.fillRect(-w,-h,w*2,h*2)}
+ g.restore()
+}
+function exShow(){
+ phase('gift');g.clearRect(0,0,w,h);bell(880,0,.15);book.innerText='結果へ »'
+ main.innerHTML='<button class=exTag onclick="finish()">11体目　✦　結果へ</button>'
+ main.prepend(exCard());say('全部描くのが面倒だったんだって。')
+}
+function exView(){
+ if(!books[1].ex)return
+ let d=document.createElement('dialog'),c=exCard()
+ d.className='exModal';d.innerHTML='<button>カードを保存</button> <button>閉じる</button>'
+ d.firstChild.onclick=()=>{let a=document.createElement('a');a.href=c.toDataURL();a.download=exTitle+'.png';a.click()}
+ d.lastChild.onclick=()=>d.close();d.onclose=()=>d.remove()
+ d.prepend(c);document.body.append(d);d.showModal()
+}
+function exCombine(src){
+ let out=document.createElement('canvas');out.width=src.width+730;out.height=src.height
+ let p=out.getContext('2d');p.fillStyle='#062623';p.fillRect(0,0,out.width,out.height);p.drawImage(src,0,0)
+ p.drawImage(exCard(),src.width+29,src.height/2-428,672,896)
+ p.fillStyle='#ffdf97';p.textAlign='center';p.font='bold 44px serif';p.fillText('✦　聖夜の奇跡　＋１　✦',src.width+365,src.height/2-465)
+ return out
+}
+
+
 function boot(){home();sound();refreshCount();requestAnimationFrame(tick)}
 /* Artwork remains byte-identical to 5bbda86; load the data URLs, not its markup or script. */
 (async function loadOriginalArt(){
