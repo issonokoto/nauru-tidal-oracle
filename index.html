@@ -262,7 +262,7 @@ crew[SECRET]=['概念JTC人事部（ボツ）',3,'……君、採用取り消し
 const rarity=n=>n===SECRET?'SECRET':names[tier(n)]
 const progress=()=>crew.filter((_,i)=>count(i)).length
 async function loadRoster(){
- const response=await fetch('./characters.json',{cache:'no-cache'})
+ const response=await fetch('./characters-72.json',{cache:'no-cache'})
  if(!response.ok)throw Error('characters '+response.status)
  const rows=await response.json()
  if(!Array.isArray(rows)||rows.length<41)throw Error('incomplete roster')
@@ -553,12 +553,13 @@ function sprite(n){
  let html=plainSprite(n)
  return !festive?html:html.replace('class="art"','class="art santa"').replace('</span>','<i style="background-image:url('+cap(n)+')"></i></span>')
 }
+let normalRoster;
 function activate(on){
  if(!original){
- original=crew.map(c=>c[1]);books=[owned,{}]
+ normalRoster=crew.slice();original=crew.map(c=>c[1]);books=[owned,{}]
  try{books[1]=JSON.parse(localStorage.getItem('nauru41-christmas-2026'))||{}}catch{}
  }
- festive=on;owned=books[+on]
+ festive=on;owned=books[+on];crew.splice(0,crew.length,...(on?normalRoster.slice(0,71):normalRoster))
  pool.forEach(p=>p.length=0)
  crew.forEach((c,i)=>{c[1]=on&&i<winterRanks.length?+winterRanks[i]:original[i];pool[c[1]].push(i)})
 }
@@ -568,7 +569,7 @@ function changeSeason(){
 }
 function flipBook(){
  let id=chosen
- activate(!festive);album(false,id===SECRET&&!count(id)?0:id)
+ activate(!festive);album(false,id>=crew.length||(id===SECRET&&!count(id))?0:id)
 }
 function restoreMode(){if(view!==null){activate(view);view=null}}
 function syncSeason(){
