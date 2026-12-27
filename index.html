@@ -1,7 +1,9 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>function ny27Switch(force=false){
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>function ny27Active(){const now=Date.now();return now>=Date.parse('2027-01-01T00:00:00+09:00')&&now<Date.parse('2027-01-08T00:00:00+09:00')}
+function ny27Switch(force=false){
  if(!/^https?:$/.test(location.protocol))return false;
- const active=(()=>{const now=Date.now();return now>=Date.parse('2027-01-01T00:00:00+09:00')&&now<Date.parse('2027-01-08T00:00:00+09:00')})();
- if(active===false)return false;
+ const active=ny27Active();
+ if(!active){document.getElementById('nyReturn')?.remove();return false}
+ if(new URL(location.href).searchParams.get('mode')==='normal')return false
  if(!force&&(document.querySelector('dialog[open]')||document.body?.dataset.s!=='home'))return false;
  location.replace(new URL('geishun-2027.html',location.href).href);return true
 }
@@ -1140,7 +1142,7 @@ function phase(s){clearTimeout(revealTimer);if(!['card','silent'].includes(s))ho
  if(s!=='card')moonMemory=null
  start=performance.now();elapsed=0;main.onclick=null;book.innerText=['home','result'].includes(s)?'図鑑　'+progress()+'/'+crew.length:'スキップ »'}
 let brandSrc='';
-function home(){restoreMode();if(!original||epoch!==period()){epoch=period();activate(epoch===1)}document.body.classList.toggle("noel",festive);main.style.removeProperty("--c");phase('home');say(festive?'メリークリスマス！　帽子、足りたかな？':'あの影……こっちに来るよ！');main.innerHTML='<section class=start><h1><img alt="海天の神託" src="'+(festive?yuletide[1]:brandSrc)+'"></h1>'+(festive?'<div class=yule>聖夜の神託<small>CHRISTMAS　12.21 — 12.27</small></div>':'')+'</section><footer><div class=nav>'+(epoch===1?'<button class=switch onclick="changeSeason()">'+(festive?'通常版へ':'クリスマス版へ')+'</button>':'')+'<button onclick="album(true)">提供割合</button></div><div class=summons><button class="go one" onclick="draw(1)"><b>1</b>回召喚</button><div class=cta><small>10体目は <i>SR</i> 以上確定</small><button class=go onclick="draw()"><b>10</b>連召喚</button></div></div></footer>'}
+function home(){restoreMode();if(!original||epoch!==period()){epoch=period();activate(epoch===1)}document.body.classList.toggle("noel",festive);main.style.removeProperty("--c");phase('home');say(festive?'メリークリスマス！　帽子、足りたかな？':'あの影……こっちに来るよ！');main.innerHTML='<section class=start><h1><img alt="海天の神託" src="'+(festive?yuletide[1]:brandSrc)+'"></h1>'+(festive?'<div class=yule>聖夜の神託<small>CHRISTMAS　12.21 — 12.27</small></div>':'')+'</section><footer><div class=nav>'+(ny27Active()?'<button class="switch" id="nyReturn" onclick="location.assign(&quot;./geishun-2027.html&quot;)">迎春版へ</button>':epoch===1?'<button class=switch onclick="changeSeason()">'+(festive?'通常版へ':'クリスマス版へ')+'</button>':'')+'<button onclick="album(true)">提供割合</button></div><div class=summons><button class="go one" onclick="draw(1)"><b>1</b>回召喚</button><div class=cta><small>10体目は <i>SR</i> 以上確定</small><button class=go onclick="draw()"><b>10</b>連召喚</button></div></div></footer>'}
 
 function draw(amount=10){if(ny27Switch(true))return;if(epoch!==period()){home();return}document.body.dataset.single=amount===1?'yes':'no';cards=Array.from({length:amount===1?1:10},(_,j)=>pick(j));fresh=[];exWon=exPending=exRoll(cards.length);if(exWon)owned.ex=(owned.ex||0)+1;{for(let n of cards){fresh.push(!owned[n+1]);owned[n+1]=(owned[n+1]||0)+1}try{localStorage.setItem(seasonKey(),JSON.stringify(owned))}catch{}}
 countDraw(cards.length);best=Math.max(...cards.map(tier));planPromotions();idx=0;prev=-1
