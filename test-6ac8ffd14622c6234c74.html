@@ -1057,7 +1057,7 @@ function stopMotion(){
  if(accelerometer){try{accelerometer.stop()}catch{}accelerometer=null}
  motion=false;prev=null
  const b=$('sensor')
- if(b){b.disabled=false;b.textContent='本体を振る'}
+ if(b){b.style.display='none';b.disabled=false;b.hidden=true;b.textContent='再試行'}
  if($('hint'))$('hint').textContent='左右か上下にスライドして、離す'
 }
 function home(){
@@ -1080,14 +1080,14 @@ function begin(){
  document.body.classList.toggle('demo',rehearsal>=0);if(enabled)soundOn(true)
  pulse=burst=0;run++;energy=velocity=tilt=turn=pend=pv=shakeAt=0;auto=false;ptr=null
  switchTo('play');chime(587.33,.55)
- ui.innerHTML='<section id="play"><div id="rig"><div id="box">'+Array.from({length:8},(_,i)=>'<div class="side" style="transform:rotateY('+i*45+'deg) translateZ(28em)">'+(i%4===0?'<b>御神籤</b>':'<i>✿</i>')+'</div>').join('')+'<div class="lid" style="transform:translateY(-55.5em) rotateX(90deg)"></div><div class="lid" style="transform:translateY(55.5em) rotateX(-90deg)"></div><div class="rod" id="stick"><span></span></div><div class="cord" id="cord"></div></div></div></section><div id="tips"><h2 id="msg">筒をつかんで振ってみよう</h2><progress id="meter" value="0" max="1"></progress><p class="hint" id="hint" role="status">左右か上下にスライドして、離す</p><div class="row">'+(navigator.maxTouchPoints||matchMedia('(pointer:coarse)').matches?'<button id="sensor">本体を振る</button>':'')+'<button id="auto">自動で振る</button><button id="back">戻る</button></div></div>'
- if($('sensor'))$('sensor').onclick=allowMotion
- $('auto').onclick=()=>{if(mode!=='play')return;stopMotion();auto=true;ptr=null;age=0;zoom=1;$('auto').disabled=true;if($('sensor'))$('sensor').disabled=true}
+ ui.innerHTML='<section id="play"><div id="rig"><div id="box">'+Array.from({length:8},(_,i)=>'<div class="side" style="transform:rotateY('+i*45+'deg) translateZ(28em)">'+(i%4===0?'<b>御神籤</b>':'<i>✿</i>')+'</div>').join('')+'<div class="lid" style="transform:translateY(-55.5em) rotateX(90deg)"></div><div class="lid" style="transform:translateY(55.5em) rotateX(-90deg)"></div><div class="rod" id="stick"><span></span></div><div class="cord" id="cord"></div></div></div></section><div id="tips"><h2 id="msg">筒をつかんで振ってみよう</h2><progress id="meter" value="0" max="1"></progress><p class="hint" id="hint" role="status">左右か上下にスライドして、離す</p><div class="row">'+(navigator.maxTouchPoints||matchMedia('(pointer:coarse)').matches?'<button id="sensor" hidden style="display:none">再試行</button>':'')+'<button id="auto">自動で振る</button><button id="back">戻る</button></div></div>'
+ if($('sensor')&&rehearsal<0){$('sensor').onclick=allowMotion;allowMotion()}
+ $('auto').onclick=()=>{if(mode!=='play')return;stopMotion();$('hint').textContent='おみくじを振っています';auto=true;ptr=null;age=0;zoom=1;$('auto').disabled=true;if($('sensor'))$('sensor').disabled=true}
  $('back').onclick=home
  const area=$('play')
  area.querySelectorAll('.side').forEach(e=>e.append(document.createElement('u')))
  area.insertAdjacentHTML('beforeend','<div id="oracle"><b></b></div>')
- area.onpointerdown=e=>{if(!e.isPrimary||auto||mode!=='play'||e.button!==0)return;stopMotion();ptr=e.pointerId;dx=e.clientX;dy=e.clientY;area.setPointerCapture(ptr)}
+ area.onpointerdown=e=>{if(!e.isPrimary||auto||mode!=='play'||e.button!==0)return;stopMotion();$('msg').textContent='筒をつかんで振ってみよう';ptr=e.pointerId;dx=e.clientX;dy=e.clientY;area.setPointerCapture(ptr)}
  area.onpointermove=e=>{if(ptr!==e.pointerId||mode!=='play')return;let x=e.clientX-dx,y=e.clientY-dy;dx=e.clientX;dy=e.clientY;push((x||y)/S,Math.hypot(x,y)/S*3.6)}
  area.onpointercancel=()=>{ptr=null;energy=0;$('meter').value=0}
  area.onpointerup=e=>{if(e.pointerId!==ptr)return;ptr=null;if(energy>=1)commit();else $('msg').textContent='もう少し振ってみよう'}
@@ -1107,10 +1107,10 @@ async function allowMotion(){
  stopMotion()
  const token=motionToken,active=()=>token===motionToken&&mode==='play'&&!auto&&ptr===null
  const b=$('sensor'),hint=$('hint')
- b.disabled=true;hint.textContent='センサーを確認中…'
+ b.disabled=true;b.style.display='none';$('msg').textContent='スマホを軽く振ってみよう';hint.textContent='センサーを確認中… スライドもできます'
  const fail=message=>{
   if(!active())return
-  stopMotion();b.textContent='再試行';hint.textContent=message+'／スライド可'
+  stopMotion();b.hidden=false;b.style.display='';$('msg').textContent='筒をスライドして振ってね';hint.textContent=message
  }
  const denied=()=>fail('モーションの許可を確認してね')
  const alternate=()=>{
@@ -1130,7 +1130,7 @@ async function allowMotion(){
   if(typeof M?.requestPermission==='function'&&await M.requestPermission()!=='granted')return denied()
   if(!active())return
   motion=true;energy=0;$('meter').value=0
-  hint.textContent='センサーの応答待ち…'
+  hint.textContent='本体を振るか、筒をスライドしてね'
   if(!M)return alternate()
   window.addEventListener('devicemotion',onMotion)
   motionTimer=setTimeout(alternate,3500)
@@ -1147,8 +1147,8 @@ function onMotion(e){
    if(a===accelerometer)window.removeEventListener('devicemotion',onMotion)
    else {accelerometer.stop();accelerometer=null}
   }
-  $('sensor').textContent='検知中'
-  $('hint').textContent='両手で持って、軽く振ってから止めてね'
+  $('msg').textContent='スマホを軽く振ってみよう'
+  $('hint').textContent='振ったら止めてね。スライドもできます'
  }else{
   const d=v.map((x,j)=>x-prev[j]),m=Math.hypot(...d)
   if(m>1.2)push(Math.sign(d[0]||d[1]||d[2])*.055,Math.min(.25,m*.036))

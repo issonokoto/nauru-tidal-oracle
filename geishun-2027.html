@@ -1055,15 +1055,24 @@ function chime(hz=560,time=.2,noise=false,delay=0){
 }
 $('audioBtn').onclick=()=>{soundOn(!enabled);chime()}
 function switchTo(m){mode=m;age=0;$('bookBtn').hidden=m!=='home';mix();$('musicBtn').hidden=m!=='home'}
-function stopMotion(){window.removeEventListener('devicemotion',onMotion);motion=false;prev=null}
+let motionToken=0,motionTimer,accelerometer
+function stopMotion(){
+ motionToken++;clearTimeout(motionTimer)
+ window.removeEventListener('devicemotion',onMotion)
+ if(accelerometer){try{accelerometer.stop()}catch{}accelerometer=null}
+ motion=false;prev=null
+ const b=$('sensor')
+ if(b){b.style.display='none';b.disabled=false;b.hidden=true;b.textContent='再試行'}
+ if($('hint'))$('hint').textContent='左右か上下にスライドして、離す'
+}
 function home(){
  rehearsal=sequence=-1;document.body.classList.remove("demo");run++;stopMotion();ptr=null;switchTo('home');zoom=light=0
  $('bookBtn').textContent='迎春図鑑 '+Object.keys(save.counts).length
- ui.innerHTML='<section><div id="title"><span>◆　非公式ファン作品　◆</span><h1>迎春<i>の</i>神託</h1><strong>新 春 お み く じ</strong></div><div class="start"><button class="go" id="start">おみくじを引く</button><p>今日の運勢で、仲間の数が変わる。</p></div><footer><button id="demo">特別演出</button><button id="rates">運勢と提供割合</button><span class="tag">迎春　'+save.draws+' 回</span></footer></section>'
+ ui.innerHTML='<section><div id="title"><span>◆　非公式ファン作品　◆</span><h1>迎春<i>の</i>神託</h1><strong>新 春 お み く じ</strong></div><div class="start"><button class="go" id="start">おみくじを引く</button><p>今日の運勢で、仲間の数が変わる。</p></div><footer><button id="demo">特別演出</button><button id="rates">運勢と提供割合</button><span class="tag">試遊版　'+save.draws+' 回</span></footer></section>'
  $('demo').onclick=previewFestival;$('start').onclick=begin;$('rates').onclick=rates
 }
 function popup(html){modal.innerHTML=html+'<p class="row"><button onclick="modal.close()">閉じる</button></p>';mount(modal);if(!modal.open)modal.showModal();modal.scrollTop=0}
-function rates(){popup('<h2>運勢と提供割合</h2><table><tr><th>運勢</th><th>確率</th><th>枚数</th><th>確定枠</th></tr>'+table.map(([f,p,n,r,k])=>'<tr><td>'+f+'</td><td>'+p+'%</td><td>'+n+'枚</td><td>'+(k?r+' × '+k:'なし')+'</td></tr>').join('')+'</table><p>残りの枠は独立抽選。R 64.99%、SR 25%、SSR 8%、UR 2%、SECRET 0.01%。各レアリティ内では均等で重複あり。振る強さや操作方法で確率は変わりません。</p><p>大凶のEXは記念絵馬です。迎春版の記録はこのブラウザに残り、通常版の図鑑・累計には入りません。</p>')}
+function rates(){popup('<h2>運勢と提供割合</h2><table><tr><th>運勢</th><th>確率</th><th>枚数</th><th>確定枠</th></tr>'+table.map(([f,p,n,r,k])=>'<tr><td>'+f+'</td><td>'+p+'%</td><td>'+n+'枚</td><td>'+(k?r+' × '+k:'なし')+'</td></tr>').join('')+'</table><p>残りの枠は独立抽選。R 64.99%、SR 25%、SSR 8%、UR 2%、SECRET 0.01%。各レアリティ内では均等で重複あり。振る強さや操作方法で確率は変わりません。</p><p>試遊版では大凶のEXは記念絵馬です。記録はこのブラウザだけに残り、本番の図鑑・累計には入りません。</p>')}
 function ema(c,fresh=false,large=false,locked=false){
  return '<button class="ema '+(large?'big ':'')+c.rank+'" data-id="'+c.id+'" data-fresh="'+fresh+'" '+(locked?'disabled':'data-card="'+(c.id-1)+'"')+' aria-label="'+(locked?'未獲得':c.rank+' '+c.name+(fresh?' NEW':''))+'"></button>'
 }
@@ -1076,14 +1085,14 @@ function begin(){if(ny27Switch(true))return;
  document.body.classList.toggle('demo',rehearsal>=0);if(enabled)soundOn(true)
  pulse=burst=0;run++;energy=velocity=tilt=turn=pend=pv=shakeAt=0;auto=false;ptr=null
  switchTo('play');chime(587.33,.55)
- ui.innerHTML='<section id="play"><div id="rig"><div id="box">'+Array.from({length:8},(_,i)=>'<div class="side" style="transform:rotateY('+i*45+'deg) translateZ(28em)">'+(i%4===0?'<b>御神籤</b>':'<i>✿</i>')+'</div>').join('')+'<div class="lid" style="transform:translateY(-55.5em) rotateX(90deg)"></div><div class="lid" style="transform:translateY(55.5em) rotateX(-90deg)"></div><div class="rod" id="stick"><span></span></div><div class="cord" id="cord"></div></div></div></section><div id="tips"><h2 id="msg">筒をつかんで振ってみよう</h2><progress id="meter" value="0" max="1"></progress><p class="hint" id="hint">左右か上下にスライドして、離す</p><div class="row">'+(navigator.maxTouchPoints||matchMedia('(pointer:coarse)').matches?'<button id="sensor">本体を振る</button>':'')+'<button id="auto">自動で振る</button><button id="back">戻る</button></div></div>'
- if($('sensor'))$('sensor').onclick=allowMotion
- $('auto').onclick=()=>{if(mode!=='play')return;stopMotion();auto=true;ptr=null;age=0;zoom=1;$('auto').disabled=true;if($('sensor'))$('sensor').disabled=true}
+ ui.innerHTML='<section id="play"><div id="rig"><div id="box">'+Array.from({length:8},(_,i)=>'<div class="side" style="transform:rotateY('+i*45+'deg) translateZ(28em)">'+(i%4===0?'<b>御神籤</b>':'<i>✿</i>')+'</div>').join('')+'<div class="lid" style="transform:translateY(-55.5em) rotateX(90deg)"></div><div class="lid" style="transform:translateY(55.5em) rotateX(-90deg)"></div><div class="rod" id="stick"><span></span></div><div class="cord" id="cord"></div></div></div></section><div id="tips"><h2 id="msg">筒をつかんで振ってみよう</h2><progress id="meter" value="0" max="1"></progress><p class="hint" id="hint" role="status">左右か上下にスライドして、離す</p><div class="row">'+(navigator.maxTouchPoints||matchMedia('(pointer:coarse)').matches?'<button id="sensor" hidden style="display:none">再試行</button>':'')+'<button id="auto">自動で振る</button><button id="back">戻る</button></div></div>'
+ if($('sensor')&&rehearsal<0){$('sensor').onclick=allowMotion;allowMotion()}
+ $('auto').onclick=()=>{if(mode!=='play')return;stopMotion();$('hint').textContent='おみくじを振っています';auto=true;ptr=null;age=0;zoom=1;$('auto').disabled=true;if($('sensor'))$('sensor').disabled=true}
  $('back').onclick=home
  const area=$('play')
  area.querySelectorAll('.side').forEach(e=>e.append(document.createElement('u')))
  area.insertAdjacentHTML('beforeend','<div id="oracle"><b></b></div>')
- area.onpointerdown=e=>{if(!e.isPrimary||auto||mode!=='play'||e.button!==0)return;stopMotion();ptr=e.pointerId;dx=e.clientX;dy=e.clientY;area.setPointerCapture(ptr)}
+ area.onpointerdown=e=>{if(!e.isPrimary||auto||mode!=='play'||e.button!==0)return;stopMotion();$('msg').textContent='筒をつかんで振ってみよう';ptr=e.pointerId;dx=e.clientX;dy=e.clientY;area.setPointerCapture(ptr)}
  area.onpointermove=e=>{if(ptr!==e.pointerId||mode!=='play')return;let x=e.clientX-dx,y=e.clientY-dy;dx=e.clientX;dy=e.clientY;push((x||y)/S,Math.hypot(x,y)/S*3.6)}
  area.onpointercancel=()=>{ptr=null;energy=0;$('meter').value=0}
  area.onpointerup=e=>{if(e.pointerId!==ptr)return;ptr=null;if(energy>=1)commit();else $('msg').textContent='もう少し振ってみよう'}
@@ -1099,22 +1108,56 @@ function push(side,delta){
  $('msg').textContent=energy>=1?(motion?'振るのを止めてね':auto?'運勢やいかに…':'指を離して！'):'カラカラ…'
 }
 async function allowMotion(){
- const token=run,M=window.DeviceMotionEvent
- const fallback=()=>{if(mode==='play'&&token===run){stopMotion();$('hint').textContent='センサーが使えません。スライドで振れます'}}
+ if(mode!=='play'||auto||ptr!==null)return
+ stopMotion()
+ const token=motionToken,active=()=>token===motionToken&&mode==='play'&&!auto&&ptr===null
+ const b=$('sensor'),hint=$('hint')
+ b.disabled=true;b.style.display='none';$('msg').textContent='スマホを軽く振ってみよう';hint.textContent='センサーを確認中… スライドもできます'
+ const fail=message=>{
+  if(!active())return
+  stopMotion();b.hidden=false;b.style.display='';$('msg').textContent='筒をスライドして振ってね';hint.textContent=message
+ }
+ const denied=()=>fail('モーションの許可を確認してね')
+ const alternate=()=>{
+  if(!active()||prev)return
+  if(!window.Accelerometer)return fail(window.DeviceMotionEvent?'センサーの応答なし':'この画面ではセンサーを使えません')
+  try{
+   const sensor=accelerometer=new window.Accelerometer({frequency:50})
+   sensor.onreading=()=>{if(active())onMotion({accelerationIncludingGravity:sensor})}
+   sensor.onerror=e=>{if(active()&&!prev){if(e.error?.name==='NotAllowedError')denied();else fail('加速度を取得できません')}}
+   sensor.start()
+   motionTimer=setTimeout(()=>{if(!prev)fail('センサーの応答なし')},3500)
+  }catch(e){if(e.name==='SecurityError')denied();else fail('加速度を取得できません')}
+ }
  try{
- if(!M||!isSecureContext)return fallback()
- if(typeof M.requestPermission==='function'&&await M.requestPermission()!=='granted')return fallback()
- if(mode!=='play'||token!==run||auto||ptr!==null)return
- stopMotion();motion=true;energy=0;$('meter').value=0;$('hint').textContent='両手で持って、軽く振ってから止めてね'
- window.addEventListener('devicemotion',onMotion)
- setTimeout(()=>{if(token===run&&motion&&!prev)fallback()},2300)
- }catch{fallback()}
+  if(window.isSecureContext===false)return fail('HTTPS版で開いてね')
+  const M=window.DeviceMotionEvent
+  if(typeof M?.requestPermission==='function'&&await M.requestPermission()!=='granted')return denied()
+  if(!active())return
+  motion=true;energy=0;$('meter').value=0
+  hint.textContent='本体を振るか、筒をスライドしてね'
+  if(!M)return alternate()
+  window.addEventListener('devicemotion',onMotion)
+  motionTimer=setTimeout(alternate,3500)
+ }catch(e){if(e.name==='NotAllowedError'||e.name==='SecurityError')denied();else fail('センサーの起動に失敗しました')}
 }
 function onMotion(e){
  if(!motion||mode!=='play')return
- let a=e.accelerationIncludingGravity||e.acceleration;if(!a||a.x==null)return
- let v=[a.x,a.y,a.z]
- if(prev){let d=v.map((x,j)=>x-prev[j]),m=Math.hypot(...d);if(m>1.2)push(Math.sign(d[0]||d[1]||d[2])*.055,Math.min(.25,m*.036))}
+ const a=[e.accelerationIncludingGravity,e.acceleration].find(v=>v&&[v.x,v.y,v.z].every(Number.isFinite))
+ if(!a)return
+ const v=[a.x,a.y,a.z]
+ if(!prev){
+  clearTimeout(motionTimer)
+  if(accelerometer){
+   if(a===accelerometer)window.removeEventListener('devicemotion',onMotion)
+   else {accelerometer.stop();accelerometer=null}
+  }
+  $('msg').textContent='スマホを軽く振ってみよう'
+  $('hint').textContent='振ったら止めてね。スライドもできます'
+ }else{
+  const d=v.map((x,j)=>x-prev[j]),m=Math.hypot(...d)
+  if(m>1.2)push(Math.sign(d[0]||d[1]||d[2])*.055,Math.min(.25,m*.036))
+ }
  prev=v
 }
 function commit(){
