@@ -49,7 +49,7 @@ dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr);height:90dvh;ani
 #plate,.page{position:relative;height:100%;overflow:hidden}.page{background:linear-gradient(transparent 30%,#020b21e8 67%,#020a1b),var(--sea) center/cover;animation:arrive .32s both}.page:after{content:"";position:absolute;inset:10px;border:1px solid #fce2a96e;outline:3px double #ffe4ae45;pointer-events:none}
 .medal{position:absolute;left:50%;top:37%;translate:-50% -50%;height:min(34dvh,31vw);aspect-ratio:1;display:grid;place-items:center}.medal .art{width:92%;animation:drift 6s infinite ease-in-out}.orbit{position:absolute;inset:-13%;border-radius:100%;border:4px double #ffefbf;outline:1px dashed #ffe49d;outline-offset:6px;box-shadow:0 0 36px var(--c),inset 0 0 58px var(--c);animation:spin 65s linear infinite;background:radial-gradient(#fff7,transparent 70%)}.orbit:before,.orbit:after{content:'';position:absolute;inset:14%;border:1px solid #fff7}.orbit:after{rotate:45deg}@keyframes spin{to{rotate:360deg}}
 .page button{position:absolute;top:37%;translate:0 -50%;left:4%;border-radius:50%;font:30px/36px Georgia;width:38px;padding:0}.page button+button{left:auto;right:4%}
-.bio{position:absolute;top:61%;width:90%;left:5%}.bio small{font:700 clamp(11px,1.5dvh,16px) Georgia,"Yu Mincho",serif;letter-spacing:.1em}.bio i{color:var(--c);font-size:1.65em}.bio h2{font-size:clamp(16px,min(2.5vw,4vh),38px);margin:1vh auto;line-height:1.35;text-wrap:balance}.bio h2.dense{font-size:clamp(12px,min(1.5vw,2.42vh),23px)}
+.page.has-description .medal{top:27%;height:min(29dvh,27vw)}.page.has-description .bio{top:48%;bottom:3%;overflow:auto;scrollbar-width:thin;padding:0 4px 5px}.origin-description{font-size:clamp(11px,1.55vh,15px);line-height:1.55;margin:5px auto;text-align:left;font-weight:normal}.page.has-description .bio h2{margin:4px auto;font-size:clamp(14px,2.3vh,24px)}@media(max-aspect-ratio:1/1){.page.has-description .medal{height:16dvh;top:25%}.page.has-description .bio{top:45%}.origin-description{font-size:11px;line-height:1.35}}.bio{position:absolute;top:61%;width:90%;left:5%}.bio small{font:700 clamp(11px,1.5dvh,16px) Georgia,"Yu Mincho",serif;letter-spacing:.1em}.bio i{color:var(--c);font-size:1.65em}.bio h2{font-size:clamp(16px,min(2.5vw,4vh),38px);margin:1vh auto;line-height:1.35;text-wrap:balance}.bio h2.dense{font-size:clamp(12px,min(1.5vw,2.42vh),23px)}
 .quote{display:flex;justify-content:center;align-items:center;text-align:left;gap:12px;font-size:clamp(12px,1.7vh,18px);border-top:1px solid #ffdfa255;padding-top:1vh}.quote b{display:block;font-size:.82em;color:#fad891}.quote .art{width:6vh;filter:none}
 @media(max-aspect-ratio:1/1){.archive{width:98vw;height:97dvh!important;max-width:98vw}.folio{grid-template-columns:1fr;grid-template-rows:56% 44%}.index{padding:7px 3%;gap:5px}.index nav button{padding:5px}.progress{font-size:11px}.medal{height:20dvh;top:34%}.bio{top:58%}.bio h2{font-size:clamp(15px,4.4vw,24px);margin:.6vh auto}.bio h2.dense{font-size:min(3.4vw,1.86vh)}.quote{padding-top:4px;font-size:12px}.quote .art{width:4.5vh}.quote b{display:inline;margin-right:8px}.credit{font-size:8px}#shelf{grid-template-columns:repeat(4,1fr)}.seal .art{max-width:12vh}}
 @media(max-height:540px) and (orientation:landscape){.archive{height:98dvh!important}.bio{top:55%}.bio h2{margin:2px auto}.medal{top:30%;height:28vh}.quote b{display:none}.quote{font-size:10px}.bio h2.dense{font-size:11px}.index{padding:2%}.credit{font-size:8px}}
@@ -264,14 +264,14 @@ crew[SECRET]=['概念JTC人事部（ボツ）',3,'……君、採用取り消し
 const rarity=n=>n===SECRET?'SECRET':names[tier(n)]
 const progress=()=>crew.filter((_,i)=>count(i)).length
 async function loadRoster(){
- const response=await fetch('./characters-85.json',{cache:'no-cache'})
+ const response=await fetch('./characters-86.json',{cache:'no-cache'})
  if(!response.ok)throw Error('characters '+response.status)
  const rows=await response.json()
  if(!Array.isArray(rows)||rows.length<41)throw Error('incomplete roster')
- for(const [n,{id,name,rank,line,image}] of rows.entries()){
+ for(const [n,{id,name,rank,line,image,description}] of rows.entries()){
   const k=names.indexOf(rank)
   if(id!==n+1||k<0||typeof name!=='string'||!name.trim()||typeof line!=='string'||/[<>&"]/.test(name+line)||(n>=41&&!/^data:image\/(?:png|webp|jpeg|svg\+xml)[;,][^"'()<>\s]+$/.test(image)))throw Error('Invalid character '+id)
-  crew.push([name,k,line,n>=41?image:null])
+  crew.push([name,k,line,n>=41?image:null,description])
   pool[k].push(n)
  }
 }
@@ -1248,7 +1248,7 @@ let keep=dlg.querySelector('.keep');keep.disabled=!got;keep.textContent=got?'カ
 if(!quiet)bell([523,659,784,988][k],0,.042)
 dlg.querySelectorAll('.seal').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.id===n))
 $('.seal[aria-pressed=true]').scrollIntoView({block:'nearest'})
-$('#plate').style.setProperty('--stage','var(--n'+(k+2)+')');$('#plate').innerHTML='<div class="page '+(got?'':'locked')+'" style="--c:'+color[k]+'"><div class=medal><div class=orbit></div>'+sprite(n)+'</div><button aria-label="前のキャラクター" onclick="turn(-1)">‹</button><button aria-label="次のキャラクター" onclick="turn(1)">›</button><div class=bio><small>No. '+serial(n)+'　 ──　 <i>'+rarity(n)+'</i>　 ──　 '+(got?'獲得数 '+got:'未獲得')+'</small><h2 class="'+(label.length>16?'dense':'')+'">'+label+'</h2><div class=quote>'+sprite(-2)+'<div><b>ナウルくん</b>'+(got?greeting(n):'出会えたら、ここに記録するよ。')+'</div></div></div></div>'
+$('#plate').style.setProperty('--stage','var(--n'+(k+2)+')');$('#plate').innerHTML='<div class="page '+(got?'':'locked')+(got&&crew[n][4]?' has-description':'')+'" style="--c:'+color[k]+'"><div class=medal><div class=orbit></div>'+sprite(n)+'</div><button aria-label="前のキャラクター" onclick="turn(-1)">‹</button><button aria-label="次のキャラクター" onclick="turn(1)">›</button><div class=bio><small>No. '+serial(n)+'　 ──　 <i>'+rarity(n)+'</i>　 ──　 '+(got?'獲得数 '+got:'未獲得')+'</small><h2 class="'+(label.length>16?'dense':'')+'">'+label+'</h2>'+(got&&crew[n][4]?'<p class=origin-description>'+crew[n][4]+'</p>':'')+'<div class=quote>'+sprite(-2)+'<div><b>ナウルくん</b>'+(got?greeting(n):'出会えたら、ここに記録するよ。')+'</div></div></div></div>'
 }
 function turn(dir){let a=Array.from(dlg.querySelectorAll('.seal'),e=>+e.dataset.id);selectEntry(a[(a.indexOf(chosen)+dir+a.length)%a.length])}
 dlg.onkeydown=e=>{if(dlg.classList.contains('archive')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)}}
