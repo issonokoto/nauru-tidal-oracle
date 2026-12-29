@@ -1046,10 +1046,12 @@ const ranks=shuffle(rows.slice(0,71).map(c=>c.rank),()=>((seed=seed*16807%214748
 rows.slice(0,71).forEach((c,i)=>c.rank=ranks[i])
 const pool=Object.fromEntries(Object.keys(colors).map(k=>[k,rows.filter(c=>c.rank===k)]))
 const pick=a=>a[Math.floor(Math.random()*a.length)]
+const sheepEX=pool.EX.find(c=>c.number===85),luckEX=pool.EX.find(c=>c.id===73)
+function guarantees(f,r,k){return f==='超大吉'?'UR × 5 ＋ EX × 1':k?r+' × '+k:'なし'}
 function roll(x=Math.random()*100){
  let f=table.find(v=>(x-=v[1])<0)||table.at(-1)
- const cards=shuffle(Array.from({length:f[2]},(_,i)=>{let v=Math.random()*100;return pick(pool[i<f[4]?f[3]:v<.01?'SECRET':v<2.01?'UR':v<10.01?'SSR':v<35.01?'SR':'R'])}))
- return {f,cards,wish:f[3]==='EX'?(cards[0].number===85?'未年の福をお届けします':cards[0].name):pick(wishes)}
+ const cards=shuffle(Array.from({length:f[2]},(_,i)=>{if(f[3]==='EX')return luckEX;if(f===table[0]&&i===f[4])return sheepEX;let v=Math.random()*100;return pick(pool[i<f[4]?f[3]:v<.01?'SECRET':v<2.01?'UR':v<10.01?'SSR':v<35.01?'SR':'R'])}))
+ return {f,cards,wish:f===table[0]?'未年の福をお届けします':f[3]==='EX'?luckEX.name:pick(wishes)}
 }
 let mode='home',audio,enabled=true,now=0,age=0,last=0,energy=0,velocity=0,tilt=0,turn=0,pend=0,pv=0,ptr=null,dx=0,dy=0,motion=false,prev=null,shakeAt=0,run=0,draw,index=0,auto=false,clack=0
 function chime(hz=560,time=.2,noise=false,delay=0){
@@ -1088,7 +1090,7 @@ function home(){
  $('demo').onclick=previewFestival;$('start').onclick=begin;$('rates').onclick=rates
 }
 function popup(html){modal.innerHTML=html+'<p class="row"><button onclick="modal.close()">閉じる</button></p>';mount(modal);if(!modal.open)modal.showModal();modal.scrollTop=0}
-function rates(){popup('<h2>運勢と提供割合</h2><table><tr><th>運勢</th><th>確率</th><th>枚数</th><th>確定枠</th></tr>'+table.map(([f,p,n,r,k])=>'<tr><td>'+f+'</td><td>'+p+'%</td><td>'+n+'枚</td><td>'+(k?r+' × '+k:'なし')+'</td></tr>').join('')+'</table><p>残りの枠は独立抽選。R 64.99%、SR 25%、SSR 8%、UR 2%、SECRET 0.01%。各レアリティ内では均等で重複あり。振る強さや操作方法で確率は変わりません。</p><p>大凶（1%）ではEX「災い転じて福となす」「年賀状用の羊」のどちらか1枚が等確率で出ます（全体で各0.5%）。記録はこのブラウザだけに残り、通常版の図鑑・累計には入りません。</p>')}
+function rates(){popup('<h2>運勢と提供割合</h2><table><tr><th>運勢</th><th>確率</th><th>枚数</th><th>確定枠</th></tr>'+table.map(([f,p,n,r,k])=>'<tr><td>'+f+'</td><td>'+p+'%</td><td>'+n+'枚</td><td>'+guarantees(f,r,k)+'</td></tr>').join('')+'</table><p>残りの枠は独立抽選。R 64.99%、SR 25%、SSR 8%、UR 2%、SECRET 0.01%。各レアリティ内では均等で重複あり。振る強さや操作方法で確率は変わりません。</p><p>超大吉（1%）は30枚のうち1枚がEX「年賀状用の羊」、大凶（1%）はEX「災い転じて福となす」1枚で確定です。記録はこのブラウザだけに残り、通常版の図鑑・累計には入りません。</p>')}
 function ema(c,fresh=false,large=false,locked=false){
  return '<button class="ema '+(large?'big ':'')+c.rank+'" data-id="'+c.id+'" data-fresh="'+fresh+'" '+(locked?'disabled':'data-card="'+(c.id-1)+'"')+' aria-label="'+(locked?'未獲得':c.rank+' '+c.name+(fresh?' NEW':''))+'"></button>'
 }
@@ -1185,7 +1187,7 @@ function commit(){
 function fortune(){
  switchTo('fortune');light=.24;let [f,,n,r,k]=draw.f
  chime(740,1.8);chime(1480,1.1,false,.18)
- ui.innerHTML='<section class="panel" id="paper"><div class="tag">令和九年　迎春御神籤</div><h2>'+f+'</h2><p>'+draw.wish+'</p><hr><p>絵馬　'+n+' 枚</p><p>'+(k?r+' × '+k+' 確定':'運を天にまかせよう')+'</p><button class="go" id="open">絵馬を開く</button></section>'
+ ui.innerHTML='<section class="panel" id="paper"><div class="tag">令和九年　迎春御神籤</div><h2>'+f+'</h2><p>'+draw.wish+'</p><hr><p>絵馬　'+n+' 枚</p><p>'+(k?guarantees(f,r,k)+' 確定':'運を天にまかせよう')+'</p><button class="go" id="open">絵馬を開く</button></section>'
  if([0,1,7].includes(table.indexOf(draw.f)))$('paper').classList.add('rare')
  if(rehearsal>=0){
  $('open').textContent='演出一覧へ';$('open').onclick=()=>{home();previewFestival()}
