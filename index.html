@@ -264,7 +264,7 @@ crew[SECRET]=['概念JTC人事部（ボツ）',3,'……君、採用取り消し
 const rarity=n=>n===SECRET?'SECRET':names[tier(n)]
 const progress=()=>crew.filter((_,i)=>count(i)).length
 async function loadRoster(){
- const response=await fetch('./characters-90.json',{cache:'no-cache'})
+ const response=await fetch('./characters-91.json',{cache:'no-cache'})
  if(!response.ok)throw Error('characters '+response.status)
  const rows=await response.json()
  if(!Array.isArray(rows)||rows.length<41)throw Error('incomplete roster')
