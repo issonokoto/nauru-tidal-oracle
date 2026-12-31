@@ -1083,14 +1083,34 @@ function stopMotion(){
  if(b){b.style.display='none';b.disabled=false;b.hidden=true;b.textContent='再試行'}
  if($('hint'))$('hint').textContent='左右か上下にスライドして、離す'
 }
+let globalCards=-1,globalOmikuji=-1
+function showGlobalCounts(){
+ for(const [id,v] of [['globalCards',globalCards],['globalOmikuji',globalOmikuji]]){
+  const el=$(id);if(el)el.textContent=v<0?'—':v.toLocaleString('ja-JP')
+ }
+}
+async function countOmikuji(amount=0){
+ if(location.hostname!=='issonokoto.github.io')return
+ const payload={amount}
+ if(amount)payload.ticket=crypto.randomUUID()
+ for(let i=0;i<(amount?3:1);i++){
+  try{
+   const res=await fetch('https://pmpwjqltdzczedkxuced.supabase.co/rest/v1/rpc/oracle_omikuji_count',{method:'POST',headers:{apikey:'sb_publishable_tPxn3GComrJhBtygXvDE7Q_8x0-F30J','Content-Type':'application/json'},body:JSON.stringify(payload),keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'})
+   if(!res.ok)throw Error()
+   const v=await res.json()
+   if(!Number.isSafeInteger(v.total)||v.total<0||!Number.isSafeInteger(v.omikuji)||v.omikuji<0)throw Error()
+   globalCards=Math.max(globalCards,v.total);globalOmikuji=Math.max(globalOmikuji,v.omikuji);showGlobalCounts();return
+  }catch{if(amount&&i<2)await new Promise(resolve=>setTimeout(resolve,1500*(i+1)))}
+ }
+}
 function home(){
  rehearsal=sequence=-1;document.body.classList.remove("demo");run++;stopMotion();ptr=null;switchTo('home');zoom=light=0
  $('bookBtn').textContent='迎春図鑑 '+Object.keys(save.counts).length
- ui.innerHTML='<section><div id="title"><span>◆　非公式ファン作品　◆</span><h1>迎春<i>の</i>神託</h1><strong>新 春 お み く じ</strong></div><div class="start"><button class="go" id="start">おみくじを引く</button><p>今日の運勢で、仲間の数が変わる。</p></div><footer><button id="nyNormal" onclick="location.assign(&quot;./?mode=normal&quot;)">通常版へ</button><button id="rates">運勢と提供割合</button><span class="tag">迎春　'+save.draws+' 回</span></footer></section>'
- $('start').onclick=begin;$('rates').onclick=rates
+ ui.innerHTML='<section><div id="title"><span>◆　非公式ファン作品　◆</span><h1>迎春<i>の</i>神託</h1><strong>新 春 お み く じ</strong></div><div class="start"><button class="go" id="start">おみくじを引く</button><p>今日の運勢で、仲間の数が変わる。</p></div><footer><button id="nyNormal" onclick="location.assign(&quot;./?mode=normal&quot;)">通常版へ</button><button id="rates">運勢と提供割合</button><span class="tag">あなたのおみくじ　'+save.draws+' 回</span><span class="tag" style="flex-basis:100%;text-align:center;letter-spacing:0">みんなのおみくじ <b id="globalOmikuji">—</b> 回　｜　累計召喚 <b id="globalCards">—</b> 枚</span></footer></section>'
+ $('start').onclick=begin;$('rates').onclick=rates;showGlobalCounts();countOmikuji()
 }
 function popup(html){modal.innerHTML=html+'<p class="row"><button onclick="modal.close()">閉じる</button></p>';mount(modal);if(!modal.open)modal.showModal();modal.scrollTop=0}
-function rates(){popup('<h2>運勢と提供割合</h2><table><tr><th>運勢</th><th>確率</th><th>枚数</th><th>確定枠</th></tr>'+table.map(([f,p,n,r,k])=>'<tr><td>'+f+'</td><td>'+p+'%</td><td>'+n+'枚</td><td>'+guarantees(f,r,k)+'</td></tr>').join('')+'</table><p>残りの枠は独立抽選。R 64.99%、SR 25%、SSR 8%、UR 2%、SECRET 0.01%。各レアリティ内では均等で重複あり。振る強さや操作方法で確率は変わりません。</p><p>超大吉（1%）は30枚のうち1枚がEX「年賀状用の羊」、大凶（1%）はEX「災い転じて福となす」1枚で確定です。記録はこのブラウザだけに残り、通常版の図鑑・累計には入りません。</p>')}
+function rates(){popup('<h2>運勢と提供割合</h2><table><tr><th>運勢</th><th>確率</th><th>枚数</th><th>確定枠</th></tr>'+table.map(([f,p,n,r,k])=>'<tr><td>'+f+'</td><td>'+p+'%</td><td>'+n+'枚</td><td>'+guarantees(f,r,k)+'</td></tr>').join('')+'</table><p>残りの枠は独立抽選。R 64.99%、SR 25%、SSR 8%、UR 2%、SECRET 0.01%。各レアリティ内では均等で重複あり。振る強さや操作方法で確率は変わりません。</p><p>超大吉（1%）は30枚のうち1枚がEX「年賀状用の羊」、大凶（1%）はEX「災い転じて福となす」1枚で確定です。図鑑と自分のおみくじ回数はこのブラウザに保存されます。通常版の図鑑とは別です。召喚枚数は全体の累計に加算され、おみくじを引くたびに全体のおみくじ回数が1回増えます。全体のおみくじ回数は集計機能の公開後からの記録です。</p>')}
 function ema(c,fresh=false,large=false,locked=false){
  return '<button class="ema '+(large?'big ':'')+c.rank+'" data-id="'+c.id+'" data-fresh="'+fresh+'" '+(locked?'disabled':'data-card="'+(c.id-1)+'"')+' aria-label="'+(locked?'未獲得':c.rank+' '+c.name+(fresh?' NEW':''))+'"></button>'
 }
@@ -1180,7 +1200,7 @@ function onMotion(e){
 }
 function commit(){
  if(mode!=='play')return
- stopMotion();ptr=null;switchTo('tip');zoom=1;draw=rehearsal<0?roll():roll(rehearsal===0?0:99.5);writeOracle(draw.f===table[0]?'御神籤':draw.f[0]);chime(131,.62,true);index=0;draw.fresh=draw.cards.map(()=>false);if(rehearsal<0){draw.fresh=draw.cards.map(c=>{let first=!save.counts[c.id];save.counts[c.id]=(save.counts[c.id]||0)+1;return first});save.draws++
+ stopMotion();ptr=null;switchTo('tip');zoom=1;draw=rehearsal<0?roll():roll(rehearsal===0?0:99.5);writeOracle(draw.f===table[0]?'御神籤':draw.f[0]);chime(131,.62,true);index=0;draw.fresh=draw.cards.map(()=>false);if(rehearsal<0){draw.fresh=draw.cards.map(c=>{let first=!save.counts[c.id];save.counts[c.id]=(save.counts[c.id]||0)+1;return first});save.draws++;countOmikuji(draw.cards.length)
  try{localStorage.setItem(key,JSON.stringify(save))}catch{warning='このブラウザでは記録を保存できません'}}
  $('tips').innerHTML='<h2>運命の一本</h2>';$('stick').firstChild.textContent='御神籤';chime(290,.9)
 }
@@ -1205,8 +1225,34 @@ function showCard(){
 }
 function result(){
  switchTo('result')
- ui.innerHTML='<section class="page"><h2>迎春の神託　'+draw.f[0]+'</h2><p>'+draw.wish+'　全'+draw.cards.length+'枚</p><div id="gallery">'+draw.cards.map((c,j)=>ema(c,draw.fresh[j])).join('')+'</div><div>'+warning+'</div><div class="row"><button id="save">年賀状を保存</button><button onclick="home()">ホーム</button><button onclick="home();begin()">もう一度</button></div></section>'
- bind(ui);$('save').onclick=saveImage
+ ui.innerHTML='<section class="page"><h2>迎春の神託　'+draw.f[0]+'</h2><p>'+draw.wish+'　全'+draw.cards.length+'枚</p><div id="gallery">'+draw.cards.map((c,j)=>ema(c,draw.fresh[j])).join('')+'</div><div>'+warning+'</div><div class="row"><button id="save">年賀状を保存</button><button id="nyShare">Xに投稿</button><button onclick="home()">ホーム</button><button onclick="home();begin()">もう一度</button></div></section>'
+ bind(ui);$('save').onclick=saveImage;$('nyShare').onclick=openNyShare
+}
+function nyShareText(d){
+ const ranks=['EX','SECRET','UR','SSR','SR','R'].map(r=>[r,d.cards.filter(c=>c.rank===r).length]).filter(x=>x[1]).map(x=>x.join(' × ')).join('　')
+ return '『海天の神託』迎春の神託\nおみくじ：'+d.f[0]+'　'+d.cards.length+'枚召喚！\n'+ranks+'\n#海天の神託 #迎春の神託 #ナウル'
+}
+async function openNyShare(){
+ const d=draw,txt=nyShareText(d),url='https://issonokoto.github.io/nauru-tidal-oracle/'
+ popup('<h2>Xに投稿</h2><p id="nyShareText" style="white-space:pre-line;line-height:1.6"></p><p>年賀状の画像を添付して投稿できます。</p><div class="row"><button id="nyTweet">Xで投稿画面を開く</button><button id="nyCopy" disabled>画像をコピー</button><button id="nyDownload" disabled>年賀状を保存</button><button id="nyNative" hidden>画像と文章を共有</button></div><p id="nyShareHint" aria-live="polite">画像を準備中…</p>')
+ $('nyShareText').textContent=txt+'\n'+url
+ $('nyTweet').onclick=()=>window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent(url),'_blank','noopener,noreferrer')
+ const hint=$('nyShareHint'),copy=$('nyCopy'),download=$('nyDownload'),native=$('nyNative')
+ try{
+  const canvas=await postcard(d),blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
+  if(!blob)throw Error()
+  if($('nyShareHint')!==hint||!modal.open)return
+  const filename='迎春の神託-年賀状-'+d.f[0]+'.png'
+  const file=new File([blob],filename,{type:'image/png'})
+  hint.textContent='Xで投稿画面を開き、保存した画像を添付してください。対応環境では画像コピー・共有も使えます。'
+  download.disabled=false;download.onclick=()=>{const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download=filename;a.click()}
+  if(navigator.clipboard?.write&&window.ClipboardItem){
+   copy.disabled=false;copy.onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);hint.textContent='画像をコピーしました。Xの投稿画面に貼り付けてください。'}catch{hint.textContent='コピーできませんでした。年賀状を保存して添付してください。'}}
+  }
+  if(navigator.share&&navigator.canShare?.({files:[file]})){
+   native.hidden=false;native.onclick=async()=>{try{await navigator.share({files:[file],text:txt+'\n'+url})}catch(e){if(e.name!=='AbortError')hint.textContent='共有できませんでした。Xの投稿画面から画像を添付してください。'}}
+  }
+ }catch{hint.textContent='画像の準備に失敗しました。結果画面から年賀状を保存して再試行してください。'}
 }
 async function saveImage(){
  const d=draw,b=$('save');b.disabled=true
