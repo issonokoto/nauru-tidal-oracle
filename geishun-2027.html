@@ -1074,11 +1074,41 @@ function startMusic(){
 }
 function switchTo(m){mode=m;age=0;$('bookBtn').hidden=m!=='home';mix();$('musicBtn').hidden=m!=='home'}
 let motionToken=0,motionTimer,accelerometer
+function createShakeDetector(){
+ let baseline=null,started=0,last=0,peak=null,peakAt=0,firstAt=0,strokes=0,progress=0,done=false
+ return function sample(t,raw,linear){
+  if(!baseline||t-last>.8||t<last){
+   baseline=raw.slice();started=t;last=t;peak=null;strokes=0;progress=0;done=false
+   return {step:0,reset:true,strong:false}
+  }
+  const dt=Math.min(.25,t-last);last=t
+  const alpha=1-Math.exp(-dt/.28)
+  baseline=baseline.map((x,i)=>x+alpha*(raw[i]-x))
+  const v=linear||raw.map((x,i)=>x-baseline[i]),m=Math.hypot(...v)
+  if(t-started<.35)return {step:0,reset:false,strong:false}
+  const strong=m>=3.2
+  if(done)return {step:0,reset:false,strong}
+  let reset=false
+  if(peak&&t-peakAt>1.2){peak=null;strokes=0;progress=0;reset=true}
+  if(!strong)return {step:0,reset,strong}
+  if(!peak){peak=v.map(x=>x/m);peakAt=firstAt=t;strokes=1;progress=.12;return {step:.12,reset,strong,side:Math.sign(v[0]||v[1]||v[2])}}
+  const dot=v.reduce((s,x,i)=>s+x/m*peak[i],0)
+  if(t-peakAt>=.13&&dot<-.4){
+   peak=v.map(x=>x/m);peakAt=t;strokes++
+   const elapsed=t-firstAt
+   const next=strokes>=7&&elapsed>=1.8?1:Math.min(.92,strokes/7,elapsed/1.8*.88+.12)
+   const step=Math.max(0,next-progress);progress=next;done=next===1
+   return {step,reset,strong,side:Math.sign(v[0]||v[1]||v[2])}
+  }
+  return {step:0,reset,strong}
+ }
+}
+let detectShake=createShakeDetector(),motionLastStrong=0
 function stopMotion(){
  motionToken++;clearTimeout(motionTimer)
  window.removeEventListener('devicemotion',onMotion)
  if(accelerometer){try{accelerometer.stop()}catch{}accelerometer=null}
- motion=false;prev=null
+ motion=false;prev=null;detectShake=createShakeDetector();motionLastStrong=0
  const b=$('sensor')
  if(b){b.style.display='none';b.disabled=false;b.hidden=true;b.textContent='再試行'}
  if($('hint'))$('hint').textContent='左右か上下にスライドして、離す'
@@ -1150,7 +1180,7 @@ async function allowMotion(){
  stopMotion()
  const token=motionToken,active=()=>token===motionToken&&mode==='play'&&!auto&&ptr===null
  const b=$('sensor'),hint=$('hint')
- b.disabled=true;b.style.display='none';$('msg').textContent='スマホを軽く振ってみよう';hint.textContent='センサーを確認中… スライドもできます'
+ b.disabled=true;b.style.display='none';$('msg').textContent='スマホを数回軽く振ってみよう';hint.textContent='センサーを確認中… スライドもできます'
  const fail=message=>{
   if(!active())return
   stopMotion();b.hidden=false;b.style.display='';$('msg').textContent='筒をスライドして振ってね';hint.textContent=message
@@ -1190,12 +1220,15 @@ function onMotion(e){
    if(a===accelerometer)window.removeEventListener('devicemotion',onMotion)
    else {accelerometer.stop();accelerometer=null}
   }
-  $('msg').textContent='スマホを軽く振ってみよう'
-  $('hint').textContent='振ったら止めてね。スライドもできます'
- }else{
-  const d=v.map((x,j)=>x-prev[j]),m=Math.hypot(...d)
-  if(m>1.2)push(Math.sign(d[0]||d[1]||d[2])*.055,Math.min(.25,m*.036))
+  $('msg').textContent='スマホを数回軽く振ってみよう'
+  $('hint').textContent='2秒ほど往復して振り、ゲージが満タンになったら止めてね。スライドもできます'
  }
+ const t=performance.now()/1000
+ const linear=e.acceleration&&[e.acceleration.x,e.acceleration.y,e.acceleration.z].every(Number.isFinite)?[e.acceleration.x,e.acceleration.y,e.acceleration.z]:null
+ const q=detectShake(t,v,linear)
+ if(q.reset&&energy<1){energy=0;$('meter').value=0;$('msg').textContent='スマホを数回軽く振ってみよう'}
+ if(q.strong)motionLastStrong=t
+ if(q.step>0&&energy<1){push((q.side||1)*.055,q.step);if(energy>1-1e-9){energy=1;$('meter').value=1;$('msg').textContent='振るのを止めてね'}}
  prev=v
 }
 function commit(){
@@ -1269,7 +1302,7 @@ function tick(ms){
  if(mode==='play'){
  zoom=auto?1:smooth(age/.56)
  if(auto){push(Math.sin(age*18)*dt*3,dt*.78);if(age>1.45)commit()}
- if(motion&&energy>=1&&now-shakeAt>.38)commit()
+ if(motion&&energy>=1&&now-motionLastStrong>.55)commit()
  }
  let tipping=mode==='tip',u=tipping?smooth(age/.88):0,v=tipping?smooth((age-.8)/.55):0
  velocity+=(-tilt*64-velocity*7)*dt;tilt=Math.max(-.95,Math.min(.95,tilt+velocity*dt));turn*=Math.exp(-dt*3)
