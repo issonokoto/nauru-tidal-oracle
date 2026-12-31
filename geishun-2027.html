@@ -1093,19 +1093,20 @@ function createShakeDetector(){
   const dt=Math.min(.25,t-last);last=t
   const alpha=1-Math.exp(-dt/.28)
   baseline=baseline.map((x,i)=>x+alpha*(raw[i]-x))
-  const v=linear||raw.map((x,i)=>x-baseline[i]),m=Math.hypot(...v)
-  if(t-started<.35)return {step:0,reset:false,strong:false}
-  const strong=m>=3.2
+  const filtered=raw.map((x,i)=>x-baseline[i])
+  const v=linear&&Math.hypot(...linear)>=Math.hypot(...filtered)*.72?linear:filtered,m=Math.hypot(...v)
+  if(t-started<.25)return {step:0,reset:false,strong:false}
+  const strong=m>=1.8
   if(done)return {step:0,reset:false,strong}
   let reset=false
-  if(peak&&t-peakAt>1.2){peak=null;strokes=0;progress=0;reset=true}
+  if(peak&&t-peakAt>1.5){peak=null;strokes=0;progress=0;reset=true}
   if(!strong)return {step:0,reset,strong}
   if(!peak){peak=v.map(x=>x/m);peakAt=firstAt=t;strokes=1;progress=.12;return {step:.12,reset,strong,side:Math.sign(v[0]||v[1]||v[2])}}
   const dot=v.reduce((s,x,i)=>s+x/m*peak[i],0)
-  if(t-peakAt>=.13&&dot<-.4){
+  if(t-peakAt>=.12&&dot<-.18){
    peak=v.map(x=>x/m);peakAt=t;strokes++
    const elapsed=t-firstAt
-   const next=strokes>=7&&elapsed>=1.8?1:Math.min(.92,strokes/7,elapsed/1.8*.88+.12)
+   const next=strokes>=5&&elapsed>=1.8?1:Math.min(.92,strokes/5,elapsed/1.8*.88+.12)
    const step=Math.max(0,next-progress);progress=next;done=next===1
    return {step,reset,strong,side:Math.sign(v[0]||v[1]||v[2])}
   }
