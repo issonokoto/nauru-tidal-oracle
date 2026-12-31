@@ -84,6 +84,15 @@ body.demo header b:after{content:"演出プレビュー";font-size:clamp(12px,1.
 @media(max-height:540px){#tips{bottom:1%;padding-bottom:1vh}#tips h2{font-size:15px}#tips .hint{font-size:11px}#tips progress{margin-top:5px}#tips .row button{padding:6px}#rig{top:34%;font-size:.245vh}footer{bottom:3%}footer button{padding:6px 11px}.start{top:59%}.start .go{font-size:17px}.start p{display:none}#paper{padding:10px}#paper p{margin:4px}#paper button{padding:6px 10px}#paper h2{font-size:6vh}}
 #nyNormal{background:linear-gradient(#154377,#061d40);color:#fff4d5;border:1px solid #efce85}
 @media(max-width:600px){footer{flex-wrap:wrap;width:98%;left:1%;right:1%;transform:none;gap:6px}footer button{font-size:clamp(11px,3.35vw,14px);padding:10px 7px;letter-spacing:0;white-space:nowrap}footer .tag{flex-basis:100%;text-align:center}}
+/* Keep book actions outside the scrolling card grid on all viewport sizes. */
+#modal.bookPanel{padding:0;overflow:hidden;width:min(94vw,810px);max-height:88dvh;overscroll-behavior:contain}
+#modal.bookPanel[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#modal .bookBar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-bottom:1px solid #bb884b;background:linear-gradient(110deg,#f1d5a0,#fff8e6);box-shadow:0 2px 8px #80551c22;z-index:2}
+#modal .bookBar h2{margin:0;text-align:left;font-size:clamp(16px,3.8vw,24px)}
+#modal .bookBar .row{flex-wrap:nowrap;gap:6px}
+#modal .bookBar button{min-height:44px;white-space:nowrap;padding:8px 12px;font-size:12px}
+#modal .bookBody{overflow-y:auto;min-height:0;padding:clamp(10px,3vmin,26px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+@media(max-width:480px){#modal.bookPanel{max-height:90dvh}#modal .bookBar{padding:6px 8px}#modal .bookBar button{padding:7px 9px}#modal .bookBody #gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 </style>
 <canvas id="bg"></canvas><main id="ui"></main><header><b>海天の神託</b><div class="row"><button id="musicBtn">♫ BGM</button><button id="audioBtn" aria-pressed="true">音 ON</button><button id="bookBtn">迎春図鑑</button></div></header><div class="frame"></div><dialog id="modal"></dialog>
 <script>
@@ -1139,15 +1148,34 @@ function home(){
  ui.innerHTML='<section><div id="title"><span>◆　非公式ファン作品　◆</span><h1>迎春<i>の</i>神託</h1><strong>新 春 お み く じ</strong></div><div class="start"><button class="go" id="start">おみくじを引く</button><p>今日の運勢で、仲間の数が変わる。</p></div><footer><button id="nyNormal" onclick="location.assign(&quot;./?mode=normal&quot;)">通常版へ</button><button id="rates">運勢と提供割合</button><span class="tag">あなたのおみくじ　'+save.draws+' 回</span><span class="tag" style="flex-basis:100%;text-align:center;letter-spacing:0">みんなのおみくじ <b id="globalOmikuji">—</b> 回　｜　累計召喚 <b id="globalCards">—</b> 枚</span></footer></section>'
  $('start').onclick=begin;$('rates').onclick=rates;showGlobalCounts();countOmikuji()
 }
-function popup(html){modal.innerHTML=html+'<p class="row"><button onclick="modal.close()">閉じる</button></p>';mount(modal);if(!modal.open)modal.showModal();modal.scrollTop=0}
+let bookOffset=0
+function popup(html,book=''){
+ modal.classList.toggle('bookPanel',!!book)
+ if(book){
+  modal.innerHTML='<div class="bookBar"><h2>迎春図鑑</h2><div class="row">'+(book==='detail'?'<button id="bookReturn">一覧へ</button>':'')+'<button id="bookClose">閉じる ×</button></div></div><div class="bookBody">'+html+'</div>'
+  $('bookClose').onclick=()=>modal.close()
+  if(book==='detail')$('bookReturn').onclick=()=>album(true)
+ }else modal.innerHTML=html+'<p class="row"><button onclick="modal.close()">閉じる</button></p>'
+ mount(modal);if(!modal.open)modal.showModal();modal.scrollTop=0
+}
 function rates(){popup('<h2>運勢と提供割合</h2><table><tr><th>運勢</th><th>確率</th><th>枚数</th><th>確定枠</th></tr>'+table.map(([f,p,n,r,k])=>'<tr><td>'+f+'</td><td>'+p+'%</td><td>'+n+'枚</td><td>'+guarantees(f,r,k)+'</td></tr>').join('')+'</table><p>残りの枠は独立抽選。R 64.99%、SR 25%、SSR 8%、UR 2%、SECRET 0.01%。各レアリティ内では均等で重複あり。振る強さや操作方法で確率は変わりません。</p><p>超大吉（1%）は30枚のうち1枚がEX「年賀状用の羊」、大凶（1%）はEX「災い転じて福となす」1枚で確定です。図鑑と自分のおみくじ回数はこのブラウザに保存されます。通常版の図鑑とは別です。召喚枚数は全体の累計に加算され、おみくじを引くたびに全体のおみくじ回数が1回増えます。全体のおみくじ回数は集計機能の公開後からの記録です。</p>')}
 function ema(c,fresh=false,large=false,locked=false){
  return '<button class="ema '+(large?'big ':'')+c.rank+'" data-id="'+c.id+'" data-fresh="'+fresh+'" '+(locked?'disabled':'data-card="'+(c.id-1)+'"')+' aria-label="'+(locked?'未獲得':c.rank+' '+c.name+(fresh?' NEW':''))+'"></button>'
 }
 function bind(root){mount(root);root.querySelectorAll('[data-card]').forEach(el=>el.onclick=()=>detail(+el.dataset.card))}
-function detail(n){let c=rows[n];popup(ema(c,false,true).replace('<button','<div').replace('</button>','</div>')+'<h3>所持 '+save.counts[c.id]+' 枚</h3><div>ナウルくん「'+c.line+'」</div>'+(c.description?'<p style="max-width:34em;margin:1em auto;text-align:left;line-height:1.7;white-space:pre-line">'+c.description+'</p>':'')+(mode==='home'?'<br><button onclick="album()">一覧へ</button>':''))}
-function album(){const regular=rows.filter(c=>!['SECRET','EX'].includes(c.rank)),special=rows.filter(c=>['SECRET','EX'].includes(c.rank));popup('<h2>迎春図鑑</h2><div>通常 '+regular.filter(c=>save.counts[c.id]).length+' / 91 種　特別 '+special.filter(c=>save.counts[c.id]).length+' / 3 種</div><div id="gallery">'+regular.concat(special).map(c=>ema(c,false,false,!save.counts[c.id])).join('')+'</div>');bind(modal)}
-$('bookBtn').onclick=album
+function detail(n){
+ let c=rows[n],inBook=mode==='home'
+ if(inBook){const body=modal.querySelector('.bookBody');if(body)bookOffset=body.scrollTop}
+ popup(ema(c,false,true).replace('<button','<div').replace('</button>','</div>')+'<h3>所持 '+save.counts[c.id]+' 枚</h3><div>ナウルくん「'+c.line+'」</div>'+(c.description?'<p style="max-width:34em;margin:1em auto;text-align:left;line-height:1.7;white-space:pre-line">'+c.description+'</p>':''),inBook?'detail':'')
+}
+function album(restore=false){
+ if(restore!==true)bookOffset=0
+ const regular=rows.filter(c=>!['SECRET','EX'].includes(c.rank)),special=rows.filter(c=>['SECRET','EX'].includes(c.rank))
+ popup('<div>通常 '+regular.filter(c=>save.counts[c.id]).length+' / 91 種　特別 '+special.filter(c=>save.counts[c.id]).length+' / 3 種</div><div id="gallery">'+regular.concat(special).map(c=>ema(c,false,false,!save.counts[c.id])).join('')+'</div>','album')
+ bind(modal)
+ if(restore===true)modal.querySelector('.bookBody').scrollTop=bookOffset
+}
+$('bookBtn').onclick=()=>album()
 function begin(){if(ny27Switch(true))return;
  if(mode!=='home')return
  document.body.classList.toggle('demo',rehearsal>=0);if(enabled)soundOn(true)
