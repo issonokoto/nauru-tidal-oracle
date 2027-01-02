@@ -3,7 +3,7 @@ function ny27Switch(force=false){
  if(!/^https?:$/.test(location.protocol))return false;
  const active=ny27Active();
  if(!active){document.getElementById('nyReturn')?.remove();return false}
- if(new URL(location.href).searchParams.get('mode')==='normal')return false
+ if(new URL(location.href).searchParams.get('mode')==='normal'||['normal','christmas'].includes(new URL(location.href).searchParams.get('archive')))return false
  if(!force&&(document.querySelector('dialog[open]')||document.body?.dataset.s!=='home'))return false;
  location.replace(new URL('geishun-2027.html',location.href).href);return true
 }
@@ -40,7 +40,7 @@ dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr);height:90dvh;ani
 .rates article{text-align:left;overflow:auto;user-select:text;padding:0 5% 24px;background:#091831;font-size:clamp(12px,1.4vw,15px);font-variant-numeric:tabular-nums}
 .rates h3{font-size:1.18em;margin:24px 0 12px;color:#ffe1a6}.rates p{font-size:1em;color:#ccd8e6}.rates table{width:100%;border-collapse:collapse;margin-bottom:16px}.rates caption{text-align:left;padding:10px;background:#294464;color:#ffe4ad}.rates td,.rates th{padding:10px 5px;border-bottom:1px solid #ffffff26;font-weight:600;line-height:1.6}.rates tr>:not(:first-child){text-align:right;width:24%;white-space:nowrap}.rates tr:first-child{color:#acd9ff;background:#122742}
 .archive{width:min(94vw,1420px);height:92dvh;max-height:98dvh;background:#04142b}.folio{display:grid;grid-template-columns:52% 48%;min-height:0}
-.index{padding:4%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:1.6vh;background:linear-gradient(145deg,#132f4d,#020e24);min-height:0}
+.index{padding:4%;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:1.6vh;background:linear-gradient(145deg,#132f4d,#020e24);min-height:0}
 .progress{display:flex;align-items:center;gap:14px;font-size:14px;letter-spacing:.08em;color:#ffdf9b}.progress meter{flex:1;min-width:0;height:10px}.progress meter::-webkit-meter-bar{background:#071129}.progress meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#ba8a45,#ffebaa)}
 .index nav{display:flex}.index nav button{flex:1;border:none;border-bottom:1px solid #ba966e;padding:8px 0;font-size:13px;background:none}.index nav [aria-pressed=true]{background:linear-gradient(#ffedbb,#d6a65d);color:#23190a}
 #shelf{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(76px,7.8vw,118px),1fr));align-content:start;gap:9px;padding:5px;scrollbar-color:#b99963 #041634;scrollbar-width:thin}
@@ -307,6 +307,7 @@ body[data-rank=SP] .crest b{background-image:linear-gradient(#fffde4,#b6f96e 48%
 @media(max-height:500px){.mascotStage{top:41%;width:min(51dvh,52vw)}.mascotCredit{bottom:1.5%}.mascotTitle{bottom:9%}}
 @media(prefers-reduced-motion:reduce){.mascotSigil,.mascotSigil .creditOrbit,.mascotSigil .creditOrbitInner,.mascotCredit{animation:none!important}.mascotGlyph{display:none}}
 .page .archiveReplayActions{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}.page .archiveReplayActions button{position:static;translate:none;width:auto;min-height:32px;border-radius:8px;padding:5px 10px;font:700 12px/1.4 sans-serif;background:#173a48;color:#fff7bd;border:1px solid #e6ce89}.page:has(.archiveReplayActions) .bio{overflow:auto;bottom:2%;scrollbar-width:thin}
+.bookSeasonTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;flex-shrink:0}.bookSeasonTabs button{padding:7px 3px;min-height:32px;font-size:clamp(11px,1.4vw,14px);white-space:nowrap;border-radius:8px}.bookSeasonTabs button[aria-pressed=true]{background:#ffe7a7;color:#182238;border-color:#fff1c7;text-shadow:none;box-shadow:0 0 9px #eed49466}@media(max-height:540px){.bookSeasonTabs button{min-height:25px;padding:3px}}
 </style>
 <canvas></canvas><div id=veil></div><canvas id=light></canvas><header><button id=snd>音を出す</button><div id="community">みんなの累計召喚数<b id="globalCount">…</b></div><button id=book>図鑑</button></header><main>星を集めています…</main><aside></aside><dialog></dialog>
 <script>
@@ -622,9 +623,14 @@ function changeSeason(){
  if(state!=='home'||period()!==1)return syncSeason()
  activate(!festive);reset();home();bell(784,0,.1);bell(1175,.16,.08)
 }
-function flipBook(){
- let id=chosen
- activate(!festive);album(false,id>=crew.length||((id===SECRET||id===MASCOT)&&!count(id)||id===MASCOT&&festive)?0:id)
+function flipBook(){openSeasonBook(!festive)}
+function openSeasonBook(on){
+ if(view===null)view=festive
+ const id=chosen;activate(on)
+ album(false,id>=crew.length||((id===SECRET||id===MASCOT)&&!count(id)||id===MASCOT&&festive)?0:id)
+}
+function seasonBookTabs(){
+ return '<div class="bookSeasonTabs" aria-label="図鑑切り替え"><button aria-pressed="'+(!festive)+'" onclick="openSeasonBook(false)">通常</button><button aria-pressed="'+festive+'" onclick="openSeasonBook(true)">聖夜</button><button onclick="location.assign(&quot;./geishun-2027.html?archive=geishun&quot;)">迎春</button></div>'
 }
 function restoreMode(){if(archiveReplay)return;if(view!==null){activate(view);view=null}}
 function syncSeason(){
@@ -1324,7 +1330,7 @@ if(r)return rates()
 if(view===null)view=festive;category=-1
 chosen=n??(count(chosen)?chosen:Math.max(0,crew.findIndex((_,i)=>count(i))))
 let total=crew.filter((_,i)=>count(i)).length
-panel('archive',festive?'聖夜図鑑':'ナウル図鑑','<div class=folio><section id=plate></section><section class=index><div class=progress>'+(period()||festive||books[1].ex?'<button class=switch onclick="flipBook()">'+(festive?'通常版へ':'クリスマス版へ')+'</button>':'')+'<button class=erase onclick="confirmReset()">図鑑をリセット</button> <meter value="'+total+'" max="'+crew.length+'"></meter> '+total+' / '+crew.length+'</div><nav>'+['すべて','UR','SSR','SR','R'].map((v,i)=>'<button onclick="filterBook('+[-1,3,2,1,0][i]+')">'+v+'</button>').join('')+(festive&&owned.ex?'<button onclick="exView()">EX ×'+owned.ex+'</button>':'')+'</nav><div id=shelf></div><div class=credit>ナウル共和国政府観光局「ナウルキャラクター図鑑」をもとに再描画した非公式ファン作品</div></section></div>')
+panel('archive',festive?'聖夜図鑑':'ナウル図鑑','<div class=folio><section id=plate></section><section class=index>'+seasonBookTabs()+'<div class=progress><button class=erase onclick="confirmReset()">図鑑をリセット</button> <meter value="'+total+'" max="'+crew.length+'"></meter> '+total+' / '+crew.length+'</div><nav>'+['すべて','UR','SSR','SR','R'].map((v,i)=>'<button onclick="filterBook('+[-1,3,2,1,0][i]+')">'+v+'</button>').join('')+(festive&&owned.ex?'<button onclick="exView()">EX ×'+owned.ex+'</button>':'')+'</nav><div id=shelf></div><div class=credit>ナウル共和国政府観光局「ナウルキャラクター図鑑」をもとに再描画した非公式ファン作品</div></section></div>')
 let keep=document.createElement('button');keep.className='keep';keep.onclick=()=>printPicture('book');dlg.querySelector('.bar h2').after(keep);dlg.classList.toggle('winter',festive)
 filterBook(-1)
 }
@@ -2191,7 +2197,7 @@ function exCombine(src){
 }
 
 
-function boot(){home();sound();refreshCount();requestAnimationFrame(tick)}
+function boot(){home();sound();refreshCount();requestAnimationFrame(tick);const target=new URL(location.href).searchParams.get('archive');if(target==='normal'||target==='christmas')openSeasonBook(target==='christmas')}
 /* Artwork remains byte-identical to 5bbda86; load the data URLs, not its markup or script. */
 (async function loadOriginalArt(){
   const response=await fetch('./assets/original-art-5bbda86.txt');

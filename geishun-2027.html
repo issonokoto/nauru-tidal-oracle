@@ -144,12 +144,14 @@ body.demo header b:after{content:"演出プレビュー";font-size:clamp(12px,1.
 @media(max-aspect-ratio:1/1){.mascotStage{top:43%;width:min(74vw,51dvh)}.mascotTitle{bottom:13%}.mascotCredit{bottom:3.4%}}
 @media(max-height:500px){.mascotStage{top:41%;width:min(51dvh,52vw)}.mascotCredit{bottom:1.5%}.mascotTitle{bottom:9%}}
 @media(prefers-reduced-motion:reduce){.mascotSigil,.mascotSigil .creditOrbit,.mascotSigil .creditOrbitInner,.mascotCredit{animation:none!important}.mascotGlyph{display:none}}
+#modal .bookSeasonTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;flex-basis:100%}#modal .bookBar{flex-wrap:wrap}#modal .bookSeasonTabs button{padding:7px 4px;min-height:32px;border-radius:8px}#modal .bookSeasonTabs button[aria-pressed=true]{background:#ffe5a2;color:#402223;border-color:#fff0bd;text-shadow:none;box-shadow:0 0 9px #eed49466}
 </style>
 <canvas id="bg"></canvas><main id="ui"></main><header><b>海天の神託</b><div class="row"><button id="musicBtn">♫ BGM</button><button id="audioBtn" aria-pressed="true">音 ON</button><button id="bookBtn">迎春図鑑</button></div></header><div class="frame"></div><dialog id="modal"></dialog>
 <script>
 function ny27Active(){const now=Date.now();return now>=Date.parse('2027-01-01T00:00:00+09:00')&&now<Date.parse('2027-01-08T00:00:00+09:00')}
+function nyArchiveRequested(){return new URL(location.href).searchParams.get('archive')==='geishun'}
 function ny27Switch(force=false){
- if(!/^https?:$/.test(location.protocol))return false;
+ if(!/^https?:$/.test(location.protocol)||nyArchiveRequested())return false;
  const active=ny27Active();
  if(active===true)return false;
  if(!force&&(document.querySelector('dialog[open]')||mode!=='home'))return false;
@@ -1200,7 +1202,7 @@ function home(){
  rehearsal=sequence=-1;document.body.classList.remove("demo");run++;stopMotion();ptr=null;switchTo('home');zoom=light=0
  $('bookBtn').textContent='迎春図鑑 '+Object.keys(save.counts).length
  ui.innerHTML='<section><div id="title"><span>◆　非公式ファン作品　◆</span><h1>迎春<i>の</i>神託</h1><strong>新 春 お み く じ</strong></div><div class="start"><button class="go" id="start">おみくじを引く</button><p>今日の運勢で、仲間の数が変わる。</p></div><footer><button id="nyNormal" onclick="location.assign(&quot;./?mode=normal&quot;)">通常版へ</button><button id="rates">運勢と提供割合</button><span class="tag">あなたのおみくじ　'+save.draws+' 回</span><span class="tag" style="flex-basis:100%;text-align:center;letter-spacing:0">みんなのおみくじ <b id="globalOmikuji">—</b> 回　｜　累計召喚 <b id="globalCards">—</b> 枚</span></footer></section>'
- $('start').onclick=begin;$('rates').onclick=rates;showGlobalCounts();countOmikuji()
+ $('start').onclick=begin;$('rates').onclick=rates;if(/^https?:$/.test(location.protocol)&&!ny27Active()){$('start').disabled=true;$('start').textContent='迎春イベント終了';$('start').nextElementSibling.textContent='図鑑と獲得済みの特別演出は引き続き楽しめます。'}showGlobalCounts();countOmikuji()
 }
 let bookOffset=0,bookReplay=null
 function nyReplayEligible(c){return !!c&&!!save.counts[c.id]&&(c.rank==='SP'||c===sheepEX||c===luckEX)}
@@ -1229,7 +1231,7 @@ document.addEventListener('keydown',e=>{if(bookReplay&&e.key==='Escape'){e.preve
 function popup(html,book=''){
  modal.classList.toggle('bookPanel',!!book)
  if(book){
-  modal.innerHTML='<div class="bookBar"><h2>迎春図鑑</h2><div class="row">'+(book==='detail'?'<button id="bookReturn">一覧へ</button>':'')+'<button id="bookClose">閉じる ×</button></div></div><div class="bookBody">'+html+'</div>'
+  modal.innerHTML='<div class="bookBar"><h2>迎春図鑑</h2><div class="row">'+(book==='detail'?'<button id="bookReturn">一覧へ</button>':'')+'<button id="bookClose">閉じる ×</button></div><div class="bookSeasonTabs" aria-label="図鑑切り替え"><button onclick="location.assign(&quot;./?mode=normal&amp;archive=normal&quot;)">通常</button><button onclick="location.assign(&quot;./?mode=normal&amp;archive=christmas&quot;)">聖夜</button><button aria-pressed="true" onclick="album()">迎春</button></div></div><div class="bookBody">'+html+'</div>'
   $('bookClose').onclick=()=>modal.close()
   if(book==='detail')$('bookReturn').onclick=()=>album(true)
  }else modal.innerHTML=html+'<p class="row"><button onclick="modal.close()">閉じる</button></p>'
@@ -1255,7 +1257,7 @@ function album(restore=false){
  if(restore===true)modal.querySelector('.bookBody').scrollTop=bookOffset
 }
 $('bookBtn').onclick=()=>album()
-function begin(){if(ny27Switch(true))return;
+function begin(){if(/^https?:$/.test(location.protocol)&&!ny27Active())return;if(ny27Switch(true))return;
  if(mode!=='home')return
  document.body.classList.toggle('demo',rehearsal>=0);if(enabled)soundOn(true)
  pulse=burst=0;run++;energy=velocity=tilt=turn=pend=pv=shakeAt=0;auto=false;ptr=null
@@ -1454,7 +1456,7 @@ function tick(ms){
  if(mode==='mascot'&&age>4.2){if(bookReplay)showNyReplayCard();else showCard(true)}
  sceneTick();render(now);requestAnimationFrame(tick)
 }
-home();requestAnimationFrame(tick);startMusic()
+home();if(nyArchiveRequested())album();requestAnimationFrame(tick);startMusic()
 
 
 </script></html>
