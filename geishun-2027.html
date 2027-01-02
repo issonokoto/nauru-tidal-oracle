@@ -553,7 +553,7 @@ function plaque(c,fresh,locked=false,width=600){
 }
 function mount(root){
  for(let el of root.querySelectorAll('.ema:empty')){
- let c=rows[+el.dataset.id-1]
+ const c=rowById.get(+el.dataset.id)
  el.append(plaque(c,el.dataset.fresh==='true',el.disabled,el.classList.contains('big')?1050:375))
  }
 }
@@ -1096,6 +1096,7 @@ async function postcard(d){
 }
 
 const ui=$('ui'),modal=$('modal'),rows=data.rows,key='nauru2027-trial1'
+const rowById=new Map(rows.map(c=>[c.id,c]))
 const table=[['超大吉',1,30,'UR',5],['大吉',5,20,'UR',2],['中吉',14,15,'UR',1],['吉',30,10,'SSR',1],['小吉',25,8,'SR',2],['末吉',20,5,'SR',1],['凶',4,3,'',0],['大凶',1,1,'EX',1]]
 const colors={SP:'#549e43',R:'#29678c',SR:'#844a96',SSR:'#a06700',UR:'#b41535',SECRET:'#27202a',EX:'#bb210c'}
 const wishes=[["未年の福をお届けします","願望　思いがけない形で叶う。","旅行　南の島があなたを待つ。","縁結び　良縁が群れをなして来る。","仕事　ナウル並みに平和な一日。","金運　忘れていた小銭が見つかる。","待人　想像以上の人数で来る。","勝負　羊の群れが味方する。","健康　よい休息が福を呼ぶ。","学問　難問にも光が差す。","開運　今年の初笑いが福を招く。","総合　海より広い幸運が訪れる。"],["旅行　ナウルに限る。","待人　次の便で来る。","願望　ナウルに行けば叶う。","仕事　定時退勤の兆しあり。","金運　財布に小さな春が来る。","縁談　話の合う人が現れる。","勝負　焦らず行けば勝機あり。","学問　苦手な問題に追い風。","探物　探す前に見つかる。","健康　寝正月も立派な休養。","商売　思わぬところから客が来る。","開運　海を眺めると福が来る。"],["旅行　遠回りに良い景色あり。","待人　少し遅れてやって来る。","金運　小銭を大事にすると吉。","願望　半歩ずつ近づいている。","仕事　地味な努力が実を結ぶ。","縁結び　共通の趣味に縁あり。","商売　常連を大切にすると吉。","学問　復習した所が役に立つ。","失物　いつもの場所を探せ。","勝負　二度目の挑戦に期待。","健康　早めに布団に入ると吉。","開運　温かいお茶が吉。"],["金運　航空券で消える。","商売　リン鉱石次第。","失物　潮が引いたら探せ。","旅行　各駅停車に福あり。","待人　連絡すると来るかも。","願望　急がば回れ。","仕事　昼休みくらいは休もう。","縁結び　挨拶から始まる。","学問　ノートの隅にヒントあり。","勝負　無理せず楽しむが吉。","健康　よく笑い、よく休め。","開運　ナウルの方角に一礼。"],["旅行　寄り道はほどほどに。","待人　まだ支度をしている。","金運　つい買うお土産に注意。","願望　一つずつなら叶うかも。","仕事　メールの宛先を見直せ。","商売　棚卸しを忘れるな。","学問　まずは机を片付けよ。","失物　昨日着た服を探せ。","縁結び　聞き上手に福あり。","勝負　欲張らなければ吉。","健康　夜更かしはほどほどに。","開運　小さな親切が福になる。"],["旅行　乗換案内を確認せよ。","待人　気長に待て。","金運　買い物は一晩考えよ。","願望　春まで育てるべし。","仕事　急がぬ仕事は明日でも。","商売　在庫の確認が先。","学問　わからぬ所から始めよ。","失物　引き出しの奥に兆し。","縁結び　焦らず自然体で。","勝負　今日は下見に徹せよ。","健康　休むことも予定に入れよ。","開運　年始の挨拶を忘れるな。"],["旅行　乗り遅れに注意。","待人　たぶん寝ている。","金運　福袋の中身は未知数。","願望　今日は願うだけにせよ。","仕事　保存前に閉じぬように。","商売　早まった仕入れは禁物。","学問　寝落ちに気をつけよ。","失物　なぜそこにあるのか。","縁結び　早とちりは禁物。","勝負　今日は見送りも立派。","健康　疲れたら休むべし。","開運　ついてない日はお茶でも。"],["災い転じて福となす","旅行　逆方向に乗っても旅は旅。","待人　来年かもしれぬ。","金運　レシートだけが増える。","願望　伸びしろは無限大。","仕事　大掃除マンに注意。","商売　開店前から閉店気分。","学問　まず教科書を探そう。","失物　探し物が増えた。","縁結び　概念とは縁がある。","勝負　引き際にこそ福あり。","開運　今日が底ならあとは上がる。"]]
@@ -1213,18 +1214,19 @@ function popup(html,book=''){
 }
 function rates(){popup('<h2>運勢と提供割合</h2><table><tr><th>運勢</th><th>確率</th><th>枚数</th><th>確定枠</th></tr>'+table.map(([f,p,n,r,k])=>'<tr><td>'+f+'</td><td>'+p+'%</td><td>'+n+'枚</td><td>'+guarantees(f,r,k)+'</td></tr>').join('')+'</table><p>残りの枠は独立抽選。R 64.49%、SR 25%、SSR 8%、UR 2%、SP 0.5%、SECRET 0.01%。SPは通常図鑑とは別の特別枠です。各レアリティ内では均等で重複あり。振る強さや操作方法で確率は変わりません。</p><p>超大吉（1%）は30枚のうち1枚がEX「年賀状用の羊」、大凶（1%）はEX「災い転じて福となす」1枚で確定です。図鑑と自分のおみくじ回数はこのブラウザに保存されます。通常版の図鑑とは別です。召喚枚数は全体の累計に加算され、おみくじを引くたびに全体のおみくじ回数が1回増えます。全体のおみくじ回数は集計機能の公開後からの記録です。</p>')}
 function ema(c,fresh=false,large=false,locked=false){
- return '<button class="ema '+(large?'big ':'')+c.rank+'" data-id="'+c.id+'" data-fresh="'+fresh+'" '+(locked?'disabled':'data-card="'+(c.id-1)+'"')+' aria-label="'+(locked?'未獲得':c.rank+' '+c.name+(fresh?' NEW':''))+'"></button>'
+ return '<button class="ema '+(large?'big ':'')+c.rank+'" data-id="'+c.id+'" data-fresh="'+fresh+'" '+(locked?'disabled':'data-card="'+c.id+'"')+' aria-label="'+(locked?'未獲得':c.rank+' '+c.name+(fresh?' NEW':''))+'"></button>'
 }
 function bind(root){mount(root);root.querySelectorAll('[data-card]').forEach(el=>el.onclick=()=>detail(+el.dataset.card))}
 function detail(n){
- let c=rows[n],inBook=mode==='home'
+ let c=rowById.get(n),inBook=mode==='home'
+ if(!c||!save.counts[c.id])return
  if(inBook){const body=modal.querySelector('.bookBody');if(body)bookOffset=body.scrollTop}
  popup(ema(c,false,true).replace('<button','<div').replace('</button>','</div>')+'<h3>所持 '+save.counts[c.id]+' 枚</h3><div>ナウルくん「'+c.line+'」</div>'+(c.description?'<p style="max-width:34em;margin:1em auto;text-align:left;line-height:1.7;white-space:pre-line">'+c.description+'</p>':''),inBook?'detail':'')
 }
 function album(restore=false){
  if(restore!==true)bookOffset=0
- const regular=rows.filter(c=>!['SECRET','EX','SP'].includes(c.rank)),special=rows.filter(c=>['SECRET','EX','SP'].includes(c.rank))
- popup('<div>通常 '+regular.filter(c=>save.counts[c.id]).length+' / '+regular.length+' 種　特別 '+special.filter(c=>save.counts[c.id]).length+' / '+special.length+' 種</div><div id="gallery">'+regular.concat(special).map(c=>ema(c,false,false,!save.counts[c.id])).join('')+'</div>','album')
+ const regular=rows.filter(c=>!['SECRET','EX','SP'].includes(c.rank)),special=rows.filter(c=>['SECRET','EX','SP'].includes(c.rank)).sort((a,b)=>Number(!!save.counts[b.id])-Number(!!save.counts[a.id])||Number(b.rank==='SP')-Number(a.rank==='SP'))
+ popup('<div>通常 '+regular.filter(c=>save.counts[c.id]).length+' / '+regular.length+' 種　特別 '+special.filter(c=>save.counts[c.id]).length+' / '+special.length+' 種</div><div id="gallery">'+special.concat(regular).map(c=>ema(c,false,false,!save.counts[c.id])).join('')+'</div>','album')
  bind(modal)
  if(restore===true)modal.querySelector('.bookBody').scrollTop=bookOffset
 }
