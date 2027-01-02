@@ -306,6 +306,7 @@ body[data-rank=SP] .crest b{background-image:linear-gradient(#fffde4,#b6f96e 48%
 @media(max-aspect-ratio:1/1){.mascotStage{top:43%;width:min(74vw,51dvh)}.mascotTitle{bottom:13%}.mascotCredit{bottom:3.4%}}
 @media(max-height:500px){.mascotStage{top:41%;width:min(51dvh,52vw)}.mascotCredit{bottom:1.5%}.mascotTitle{bottom:9%}}
 @media(prefers-reduced-motion:reduce){.mascotSigil,.mascotSigil .creditOrbit,.mascotSigil .creditOrbitInner,.mascotCredit{animation:none!important}.mascotGlyph{display:none}}
+.page .archiveReplayActions{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}.page .archiveReplayActions button{position:static;translate:none;width:auto;min-height:32px;border-radius:8px;padding:5px 10px;font:700 12px/1.4 sans-serif;background:#173a48;color:#fff7bd;border:1px solid #e6ce89}.page:has(.archiveReplayActions) .bio{overflow:auto;bottom:2%;scrollbar-width:thin}
 </style>
 <canvas></canvas><div id=veil></div><canvas id=light></canvas><header><button id=snd>音を出す</button><div id="community">みんなの累計召喚数<b id="globalCount">…</b></div><button id=book>図鑑</button></header><main>星を集めています…</main><aside></aside><dialog></dialog>
 <script>
@@ -625,9 +626,9 @@ function flipBook(){
  let id=chosen
  activate(!festive);album(false,id>=crew.length||((id===SECRET||id===MASCOT)&&!count(id)||id===MASCOT&&festive)?0:id)
 }
-function restoreMode(){if(view!==null){activate(view);view=null}}
+function restoreMode(){if(archiveReplay)return;if(view!==null){activate(view);view=null}}
 function syncSeason(){
- if(!original||dlg.open||state!=='home'||view!==null)return
+ if(archiveReplay||!original||dlg.open||state!=='home'||view!==null)return
  if(period()!==epoch){epoch=period();activate(epoch===1);reset();home()}
 }
 dlg.addEventListener('close',()=>{if(!dlg.open){restoreMode();syncSeason()}})
@@ -1192,8 +1193,38 @@ let holdNew=false,revealTimer
 function phase(s){clearTimeout(revealTimer);if(!['card','silent'].includes(s))holdNew=false;document.body.classList.toggle('rejected',(s==='silent'||s==='card')&&cards[idx]===SECRET);document.body.dataset.s=state=s;
  document.body.classList.toggle('tide',jellyMoment())
  if(s!=='card')moonMemory=null
- start=performance.now();elapsed=0;main.onclick=null;book.innerText=['home','result'].includes(s)?'図鑑　'+progress()+'/'+crew.length:'スキップ »'}
+ start=performance.now();elapsed=0;main.onclick=null;book.innerText=archiveReplay?'図鑑へ戻る ×':['home','result'].includes(s)?'図鑑　'+progress()+'/'+crew.length:'スキップ »'}
 let brandSrc='';
+let archiveReplay=null;
+function replayEligible(n){return !!count(n)&&(n===MASCOT?!festive:n===SECRET||tier(n)===3)}
+function replayControls(n){
+ if(!replayEligible(n))return ''
+ return '<div class="archiveReplayActions"><button onclick="playArchive('+n+')">▶ 特別演出を見る</button>'+((n!==SECRET&&n!==MASCOT&&tier(n)===3&&owned.algorimSeen)?'<button onclick="playArchive('+n+',true)">▶ アルゴリム演出</button>':'')+'</div>'
+}
+function playArchive(n,blessing=false,ex=false){
+ if(archiveReplay||!['home','result'].includes(state)||(!ex&&!replayEligible(n))||(ex&&!books[1].ex)||blessing&&!owned.algorimSeen)return
+ archiveReplay={n,ex,screen:state,html:main.innerHTML,season:view===null?festive:view,bookSeason:ex?true:festive,cards,fresh,idx,best,auto,exWon,exPending,promo,steps,opening,extraTime,prev,single:document.body.dataset.single,wasBook:dlg.open}
+ if(dlg.open)dlg.close()
+ activate(archiveReplay.bookSeason);document.body.classList.toggle('noel',festive);document.body.dataset.single='yes'
+ cards=ex?[]:[n];fresh=[false];idx=0;best=ex?3:tier(n);auto=false;exWon=exPending=false;promo=null;steps=[];opening=ex?[]:[best];extraTime=0;prev=-1;holdNew=false
+ sound();reset()
+ if(ex)exStart('omen')
+ else if(blessing){phase('blessing');main.replaceChildren();say('');clock=performance.now();paintBlessing()}
+ else if(n===SECRET)noticeJTC()
+ else openCard()
+ book.innerText='図鑑へ戻る ×'
+}
+function endArchive(){
+ const p=archiveReplay;if(!p)return
+ archiveReplay=null;clearTimeout(revealTimer);reset();g.clearRect(0,0,w,h)
+ ;({cards,fresh,idx,best,auto,exWon,exPending,promo,steps,opening,extraTime,prev}=p)
+ document.body.dataset.single=p.single||'no';activate(p.season);view=null;document.body.classList.toggle('noel',festive)
+ if(p.screen==='home')home();else{phase('result');say('');main.innerHTML=p.html}
+ view=festive;activate(p.bookSeason)
+ if(p.ex){if(p.wasBook)album();else{activate(view);view=null}exView()}else album(false,p.n)
+}
+document.addEventListener('keydown',e=>{if(archiveReplay&&e.key==='Escape'){e.preventDefault();endArchive()}})
+
 function home(){restoreMode();if(!original||epoch!==period()){epoch=period();activate(epoch===1)}document.body.classList.toggle("noel",festive);main.style.removeProperty("--c");phase('home');say(festive?'メリークリスマス！　帽子、足りたかな？':'あの影……こっちに来るよ！');main.innerHTML='<section class=start><h1><img alt="海天の神託" src="'+(festive?yuletide[1]:brandSrc)+'"></h1>'+(festive?'<div class=yule>聖夜の神託<small>CHRISTMAS　12.21 — 12.27</small></div>':'')+'</section><footer><div class=nav>'+(ny27Active()?'<button class="switch" id="nyReturn" onclick="location.assign(&quot;./geishun-2027.html&quot;)">迎春版へ</button>':epoch===1?'<button class=switch onclick="changeSeason()">'+(festive?'通常版へ':'クリスマス版へ')+'</button>':'')+'<button onclick="album(true)">提供割合</button></div><div class=summons><button class="go one" onclick="draw(1)"><b>1</b>回召喚</button><div class=cta><small>10体目は <i>SR</i> 以上確定</small><button class=go onclick="draw()"><b>10</b>連召喚</button></div></div></footer>'}
 
 function draw(amount=10){if(ny27Switch(true))return;if(epoch!==period()){home();return}document.body.dataset.single=amount===1?'yes':'no';cards=Array.from({length:amount===1?1:10},(_,j)=>pick(j));fresh=[];exWon=exPending=exRoll(cards.length);if(exWon)owned.ex=(owned.ex||0)+1;{for(let n of cards){fresh.push(!owned[n+1]);owned[n+1]=(owned[n+1]||0)+1}try{localStorage.setItem(seasonKey(),JSON.stringify(owned))}catch{}}
@@ -1203,7 +1234,7 @@ function exContinue(){if(!hasBlessing(cards))return afterBlessing()
 phase('blessing');main.replaceChildren();say('');sound();reset();clock=performance.now()
 paintBlessing()
 }
-function afterBlessing(){if(cards.includes(SECRET))noticeJTC();else startJourney()}
+function afterBlessing(){if(archiveReplay)return openCard();if(state==='blessing'){owned.algorimSeen=true;try{localStorage.setItem(seasonKey(),JSON.stringify(owned))}catch{}}if(cards.includes(SECRET))noticeJTC();else startJourney()}
 function paintBlessing(){
  g.clearRect(0,0,w,h)
  algorim(.22+elapsed)
@@ -1235,7 +1266,7 @@ function mascotEncounter(){
  phase('mascot');reset();say('');g.clearRect(0,0,w,h);bell(784,0,.13);bell(1568,.72,.075);
  const guests=[43,44,48,76,77,78,79,80,81,83,89].filter(id=>crew[id-1]);const herd=guests.slice();for(let i=herd.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[herd[i],herd[j]]=[herd[j],herd[i]]}
  main.innerHTML=mascotMarkup(i=>plainSprite(herd[i]-1),crew[MASCOT][3],"©2021ナウル共和国政府観光局日本事務所ナウルん");
- book.innerText='次へ ▸';main.querySelector('.mascotNext').onclick=()=>reveal()
+ book.innerText=archiveReplay?'図鑑へ戻る ×':'次へ ▸';main.querySelector('.mascotNext').onclick=()=>reveal()
 }
 function openCard(){
 if(cards[idx]===MASCOT)return mascotEncounter();
@@ -1263,11 +1294,11 @@ if(holdNew){
  book.innerText='次へ ▸'
 }
 if(n===MASCOT){const c=document.createElement('small');c.className='spRevealCredit';c.textContent="©2021ナウル共和国政府観光局日本事務所ナウルん";main.append(c)}
-main.onclick=next
+if(archiveReplay){main.querySelector('.advance').innerHTML='<button onclick="event.stopPropagation();endArchive()">図鑑へ戻る</button>';main.querySelector('.counter').textContent='演出再生';}main.onclick=next
 }
-function next(){if(state!=='card'||(holdNew&&elapsed<1.25))return;holdNew=false;if(idx===cards.length-1)finish();else{idx++;openCard()}}
+function next(){if(archiveReplay&&state==='card')return endArchive();if(state!=='card'||(holdNew&&elapsed<1.25))return;holdNew=false;if(idx===cards.length-1)finish();else{idx++;openCard()}}
 function tile(n,j,isNew=false,dim=false){return '<button class=card data-special="'+(n===SECRET)+'" data-mascot="'+(n===MASCOT)+'" data-k="'+tier(n)+'" style="--c:'+color[tier(n)]+';animation-delay:'+j*.078+'s;'+(dim?'filter:grayscale(1);opacity:.46':'')+'" onclick="inspect('+n+')" aria-label="'+crew[n][0]+'">'+sprite(n)+'<strong>'+rarity(n)+'</strong><em>No. '+serial(n)+'</em>'+(isNew?'<b>NEW</b>':'')+'</button>'}
-function finish(){if(exPending){exPending=false;return exStart('fusion')}reset();choir(146.83,0,3.7,.031);strings(146.83,[0,7,12,16,23],0,3.5);phase('result');say('');returnAlbum=false;[294,440,587,740,880].forEach((f,i)=>bell(f,i*.1,.1));main.innerHTML=(exWon?'<button class=exTag onclick="exView()">✦ EX 概念クリスマス ＋1　見る</button>':'<small>召喚結果</small>')+'<div class=grid>'+cards.map((n,j)=>tile(n,j,fresh[j])).join('')+'</div><div class=shareRow><span class=tally>新しい仲間　'+fresh.slice(0,cards.length).filter(Boolean).length+'体</span><button onclick="printPicture(&quot;result&quot;)"><svg viewBox="0 0 24 24"><path d="M11 2h2v11l4-4 1.5 1.5L12 17l-6.5-6.5L7 9l4 4zM3 15h2v5h14v-5h2v7H3z"/></svg>結果を保存</button><button onclick="printPicture(&quot;x&quot;)" aria-label="Xに投稿"><svg viewBox="0 0 24 24"><path d="M2 2h6.6l5.1 7 6-7H22l-7.2 8.4L23 22h-6.6l-5.5-7.6L4.4 22H2l7.8-9L2 2zm3.4 1.7L17.3 20h2.2L7.7 3.7z"/></svg>に投稿</button></div><div class=resultNav><button onclick="home()">' + (festive?'聖夜の広場に戻る':'海天の門に戻る') + '</button><button class=go onclick="draw('+cards.length+')">もう一度 '+(cards.length===1?'1回':'10連')+'</button></div>'}
+function finish(){if(archiveReplay)return endArchive();if(exPending){exPending=false;return exStart('fusion')}reset();choir(146.83,0,3.7,.031);strings(146.83,[0,7,12,16,23],0,3.5);phase('result');say('');returnAlbum=false;[294,440,587,740,880].forEach((f,i)=>bell(f,i*.1,.1));main.innerHTML=(exWon?'<button class=exTag onclick="exView()">✦ EX 概念クリスマス ＋1　見る</button>':'<small>召喚結果</small>')+'<div class=grid>'+cards.map((n,j)=>tile(n,j,fresh[j])).join('')+'</div><div class=shareRow><span class=tally>新しい仲間　'+fresh.slice(0,cards.length).filter(Boolean).length+'体</span><button onclick="printPicture(&quot;result&quot;)"><svg viewBox="0 0 24 24"><path d="M11 2h2v11l4-4 1.5 1.5L12 17l-6.5-6.5L7 9l4 4zM3 15h2v5h14v-5h2v7H3z"/></svg>結果を保存</button><button onclick="printPicture(&quot;x&quot;)" aria-label="Xに投稿"><svg viewBox="0 0 24 24"><path d="M2 2h6.6l5.1 7 6-7H22l-7.2 8.4L23 22h-6.6l-5.5-7.6L4.4 22H2l7.8-9L2 2zm3.4 1.7L17.3 20h2.2L7.7 3.7z"/></svg>に投稿</button></div><div class=resultNav><button onclick="home()">' + (festive?'聖夜の広場に戻る':'海天の門に戻る') + '</button><button class=go onclick="draw('+cards.length+')">もう一度 '+(cards.length===1?'1回':'10連')+'</button></div>'}
 const odds=[[64.99,25,8,2,.01],[0,79.99,16,4,.01]]
 function pick(j,random=rnd){let v=Math.floor(random()*10000),k=3,p=odds[+(j===9)]
 if(v<Math.round(p[4]*100))return SECRET
@@ -1325,12 +1356,12 @@ let keep=dlg.querySelector('.keep');keep.disabled=!got;keep.textContent=got?'カ
 if(!quiet)bell([523,659,784,988][k],0,.042)
 dlg.querySelectorAll('.seal').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.id===n))
 $('.seal[aria-pressed=true]').scrollIntoView({block:'nearest'})
-$('#plate').style.setProperty('--stage','var(--n'+(k+2)+')');$('#plate').innerHTML='<div class="page '+(got?'':'locked')+(got&&crew[n][4]?' has-description':'')+'" style="--c:'+color[k]+'"><div class=medal><div class=orbit></div>'+sprite(n)+'</div><button aria-label="前のキャラクター" onclick="turn(-1)">‹</button><button aria-label="次のキャラクター" onclick="turn(1)">›</button><div class=bio><small>No. '+serial(n)+'　 ──　 <i>'+rarity(n)+'</i>　 ──　 '+(got?'獲得数 '+got:'未獲得')+'</small><h2 class="'+(label.length>16?'dense':'')+'">'+label+'</h2>'+(got&&crew[n][4]?'<p class=origin-description>'+crew[n][4]+'</p>':'')+'<div class=quote>'+sprite(-2)+'<div><b>ナウルくん</b>'+(got?greeting(n):'出会えたら、ここに記録するよ。')+'</div></div></div></div>'
+$('#plate').style.setProperty('--stage','var(--n'+(k+2)+')');$('#plate').innerHTML='<div class="page '+(got?'':'locked')+(got&&crew[n][4]?' has-description':'')+'" style="--c:'+color[k]+'"><div class=medal><div class=orbit></div>'+sprite(n)+'</div><button aria-label="前のキャラクター" onclick="turn(-1)">‹</button><button aria-label="次のキャラクター" onclick="turn(1)">›</button><div class=bio><small>No. '+serial(n)+'　 ──　 <i>'+rarity(n)+'</i>　 ──　 '+(got?'獲得数 '+got:'未獲得')+'</small><h2 class="'+(label.length>16?'dense':'')+'">'+label+'</h2>'+replayControls(n)+(got&&crew[n][4]?'<p class=origin-description>'+crew[n][4]+'</p>':'')+'<div class=quote>'+sprite(-2)+'<div><b>ナウルくん</b>'+(got?greeting(n):'出会えたら、ここに記録するよ。')+'</div></div></div></div>'
 }
 function turn(dir){let a=Array.from(dlg.querySelectorAll('.seal'),e=>+e.dataset.id);selectEntry(a[(a.indexOf(chosen)+dir+a.length)%a.length])}
 dlg.onkeydown=e=>{if(dlg.classList.contains('archive')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)}}
 
-function skipKnown(){if(state==='mascot')return reveal();if(state==='fusion')return exShow();if(state==='gift')return finish();if(state==='omen'){g.clearRect(0,0,w,h);return exContinue()}
+function skipKnown(){if(archiveReplay)return endArchive();if(state==='mascot')return reveal();if(state==='fusion')return exShow();if(state==='gift')return finish();if(state==='omen'){g.clearRect(0,0,w,h);return exContinue()}
  if(state==='card'&&holdNew)return next()
  if(state==='silent'&&fresh[idx]){holdNew=true;return}
  if(state==='card'&&fresh[idx]&&elapsed<1.25){
@@ -1834,7 +1865,7 @@ g.restore()}
 if(k===3){g.rotate(t*.38);for(let j=0;j<24;j++){g.rotate(T/24);glow(r,0,r*.195,['#fe7687','#ffc24b','#a5f998','#56edea','#937cff','#f577e4'][Math.floor(j/4)])}}
 g.restore()}
 let prev=-1
-function paint(t){if(state==='notice'){if(elapsed<2.55)return;startJourney()}let u=elapsed;if(state==='fly'){
+function paint(t){if(state==='notice'){if(elapsed<2.55)return;if(archiveReplay)openCard();else startJourney()}let u=elapsed;if(state==='fly'){
 promo=steps.find(p=>u>=p.start&&u<p.start+stepDuration)||null
 if(promo&&!promo.played){promo.played=true;advanceSound(promo)}
 let age=promo?u-promo.start:0
@@ -1852,7 +1883,7 @@ else if(state==='silent'&&u>1.65)reveal()
 else if(state==='card'&&auto&&!holdNew&&u>[2.15,2.65,3.65,5.1][tier(cards[idx])]+Math.max(0,crew[cards[idx]][0].length-14)*.07)next()
 if(dlg.open)return music();if(!festive&&state!=='card'&&state!=='result'&&state!=='silent')world(t,state==='fly'?elapsed:state==='home'?0:6.4,state==='home'?0:state==='fly'&&steps.length?Math.max(...cards.map((_,i)=>shown(i,u))):best);if((state==='silent'||state==='card')&&cards[idx]===SECRET){g.clearRect(0,0,w,h)}else{overlay(t,elapsed);if(document.body.classList.contains("noel"))snowfall(t);music()}if(festive)winterGL(t,elapsed)}
 document.addEventListener("visibilitychange",()=>{if(ctx)document.hidden?ctx.suspend():ctx.resume();clock=performance.now()});function tick(ms){let diff=Math.min(.35,Math.max(0,(ms-clock)*.001));clock=ms;elapsed+=diff
-if(state==='mascot'){if(elapsed>4.2)reveal()}else if(state==='omen'){if(elapsed<2.5)exScene(elapsed);else{g.clearRect(0,0,w,h);exContinue()}}else if(state==='fusion'){if(elapsed<6.8)exScene(elapsed);else exShow()}else if(state==='gift'){}else if(state==='blessing'){
+if(state==='mascot'){if(elapsed>4.2)reveal()}else if(state==='omen'){if(elapsed<2.5)exScene(elapsed);else{g.clearRect(0,0,w,h);if(archiveReplay)exStart('fusion');else exContinue()}}else if(state==='fusion'){if(elapsed<6.8)exScene(elapsed);else exShow()}else if(state==='gift'){}else if(state==='blessing'){
  if(elapsed<3.43)paintBlessing()
  else{g.clearRect(0,0,w,h);afterBlessing()}
 }else paint(ms*.001)
@@ -2138,8 +2169,8 @@ function exScene(t){
  g.restore()
 }
 function exShow(){
- phase('gift');g.clearRect(0,0,w,h);bell(880,0,.15);book.innerText='結果へ »'
- main.innerHTML='<button class=exTag onclick="finish()">11体目　✦　結果へ</button>'
+ phase('gift');g.clearRect(0,0,w,h);bell(880,0,.15);book.innerText=archiveReplay?'図鑑へ戻る ×':'結果へ »'
+ main.innerHTML='<button class=exTag onclick="finish()">'+(archiveReplay?'図鑑へ戻る':'11体目　✦　結果へ')+'</button>'
  main.prepend(exCard());say('全部描くのが面倒だったんだって。')
 }
 function exView(){
@@ -2148,6 +2179,7 @@ function exView(){
  d.className='exModal';d.innerHTML='<button>カードを保存</button> <button>閉じる</button>'
  d.firstChild.onclick=()=>{let a=document.createElement('a');a.href=c.toDataURL();a.download=exTitle+'.png';a.click()}
  d.lastChild.onclick=()=>d.close();d.onclose=()=>d.remove()
+ const replay=document.createElement('button');replay.textContent='▶ 特別演出を見る';replay.onclick=()=>{d.close();playArchive(null,false,true)};d.insertBefore(replay,d.lastChild)
  d.prepend(c);document.body.append(d);d.showModal()
 }
 function exCombine(src){

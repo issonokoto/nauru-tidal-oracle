@@ -887,7 +887,7 @@ function sceneStart(){
  sequence=draw.f===table[0]?0:1;nextCue=0
  switchTo('cinema')
  ui.innerHTML='<button id="sceneNext">演出をスキップ  ›</button>'
- $('sceneNext').onclick=()=>{if(mode==='cinema')fortune()}
+ $('sceneNext').onclick=()=>{if(mode==='cinema'){if(bookReplay)showNyReplayCard();else fortune()}}
  if(!sequence)Ryu.setup()
 }
 function sceneTick(){
@@ -898,7 +898,7 @@ function sceneTick(){
   if(age-t<.25)specialSound(name)
   if(name==='rise'&&audio)bus.gain.setTargetAtTime(.47*bgmLevel,audio.currentTime,.22)
  }
- if(age>(sequence?5.04:5.74))fortune()
+ if(age>(sequence?5.04:5.74)){if(bookReplay)showNyReplayCard();else fortune()}
 }
 function rays(p,x,y,r,phase,alpha){
  p.save();p.translate(x,y);p.rotate(phase);p.globalAlpha*=alpha;p.globalCompositeOperation='lighter'
@@ -1202,7 +1202,30 @@ function home(){
  ui.innerHTML='<section><div id="title"><span>◆　非公式ファン作品　◆</span><h1>迎春<i>の</i>神託</h1><strong>新 春 お み く じ</strong></div><div class="start"><button class="go" id="start">おみくじを引く</button><p>今日の運勢で、仲間の数が変わる。</p></div><footer><button id="nyNormal" onclick="location.assign(&quot;./?mode=normal&quot;)">通常版へ</button><button id="rates">運勢と提供割合</button><span class="tag">あなたのおみくじ　'+save.draws+' 回</span><span class="tag" style="flex-basis:100%;text-align:center;letter-spacing:0">みんなのおみくじ <b id="globalOmikuji">—</b> 回　｜　累計召喚 <b id="globalCards">—</b> 枚</span></footer></section>'
  $('start').onclick=begin;$('rates').onclick=rates;showGlobalCounts();countOmikuji()
 }
-let bookOffset=0
+let bookOffset=0,bookReplay=null
+function nyReplayEligible(c){return !!c&&!!save.counts[c.id]&&(c.rank==='SP'||c===sheepEX||c===luckEX)}
+function nyReplayControls(c){return nyReplayEligible(c)?'<div class="row"><button id="bookReplay">▶ 特別演出を見る</button></div>':''}
+function playNyArchive(id){
+ const c=rowById.get(id);if(bookReplay||!nyReplayEligible(c)||!['home','result'].includes(mode))return
+ bookReplay={id,draw,index,screen:mode,html:ui.innerHTML}
+ modal.close();if(enabled)soundOn(true)
+ draw={f:c===sheepEX?table[0]:c===luckEX?table[7]:['特別演出'],cards:[c],fresh:[false]};index=0
+ if(c.rank==='SP')mascotEncounterNY()
+ else sceneStart()
+}
+function endNyReplay(){
+ const p=bookReplay;if(!p)return
+ bookReplay=null;draw=p.draw;index=p.index;sequence=-1
+ if(p.screen==='result')result();else home()
+ detail(p.id)
+}
+function showNyReplayCard(){
+ if(!bookReplay)return
+ switchTo('card');const c=rowById.get(bookReplay.id)
+ ui.innerHTML='<section class="newCard"><div>演出再生</div>'+ema(c,false,true)+'<p>ナウルくん「'+c.line+'」</p><div class="row"><button id="replayReturn">図鑑へ戻る</button></div></section>'
+ mount(ui);$('replayReturn').onclick=endNyReplay
+}
+document.addEventListener('keydown',e=>{if(bookReplay&&e.key==='Escape'){e.preventDefault();endNyReplay()}})
 function popup(html,book=''){
  modal.classList.toggle('bookPanel',!!book)
  if(book){
@@ -1221,7 +1244,8 @@ function detail(n){
  let c=rowById.get(n),inBook=mode==='home'
  if(!c||!save.counts[c.id])return
  if(inBook){const body=modal.querySelector('.bookBody');if(body)bookOffset=body.scrollTop}
- popup(ema(c,false,true).replace('<button','<div').replace('</button>','</div>')+'<h3>所持 '+save.counts[c.id]+' 枚</h3><div>ナウルくん「'+c.line+'」</div>'+(c.description?'<p style="max-width:34em;margin:1em auto;text-align:left;line-height:1.7;white-space:pre-line">'+c.description+'</p>':''),inBook?'detail':'')
+ popup(ema(c,false,true).replace('<button','<div').replace('</button>','</div>')+'<h3>所持 '+save.counts[c.id]+' 枚</h3>'+nyReplayControls(c)+'<div>ナウルくん「'+c.line+'」</div>'+(c.description?'<p style="max-width:34em;margin:1em auto;text-align:left;line-height:1.7;white-space:pre-line">'+c.description+'</p>':''),inBook?'detail':'')
+ if($('bookReplay'))$('bookReplay').onclick=()=>playNyArchive(c.id)
 }
 function album(restore=false){
  if(restore!==true)bookOffset=0
@@ -1349,7 +1373,7 @@ function mascotEncounterNY(){
  switchTo('mascot');chime(784,.7);chime(1568,.7,false,.72);
  const hero=draw.cards[index],guests=[43,44,48,76,77,78,79,80,81,83,89].map(num=>rows.find(c=>(c.number||c.id)===num)).filter(c=>c&&c.image).slice(0,8);
  ui.innerHTML=mascotMarkup(i=>'<img alt="" src="'+guests[i%guests.length].image+'">',hero.image,"©2021ナウル共和国政府観光局日本事務所ナウルん");
- ui.querySelector('.mascotNext').onclick=()=>showCard(true)
+ ui.querySelector('.mascotNext').onclick=()=>bookReplay?showNyReplayCard():showCard(true)
 }
 function showCard(afterMascot=false){
  if(index>=draw.cards.length)return result()
@@ -1427,7 +1451,7 @@ function tick(ms){
  else if(age>2.92)fortune()
  }
  }
- if(mode==='mascot'&&age>4.2)showCard(true)
+ if(mode==='mascot'&&age>4.2){if(bookReplay)showNyReplayCard();else showCard(true)}
  sceneTick();render(now);requestAnimationFrame(tick)
 }
 home();requestAnimationFrame(tick);startMusic()
