@@ -145,6 +145,28 @@ body.demo header b:after{content:"演出プレビュー";font-size:clamp(12px,1.
 @media(max-height:500px){.mascotStage{top:41%;width:min(51dvh,52vw)}.mascotCredit{bottom:1.5%}.mascotTitle{bottom:9%}}
 @media(prefers-reduced-motion:reduce){.mascotSigil,.mascotSigil .creditOrbit,.mascotSigil .creditOrbitInner,.mascotCredit{animation:none!important}.mascotGlyph{display:none}}
 #modal .bookSeasonTabs{display:flex;overflow-x:auto;gap:6px;width:100%;flex-basis:100%;min-width:0;scrollbar-width:thin;overscroll-behavior-x:contain}#modal .bookSeasonTabs button{flex:1 0 auto;white-space:nowrap}#modal .bookBar{flex-wrap:wrap}#modal .bookSeasonTabs button{padding:7px 4px;min-height:32px;border-radius:8px}#modal .bookSeasonTabs button[aria-pressed=true]{background:#ffe5a2;color:#402223;border-color:#fff0bd;text-shadow:none;box-shadow:0 0 9px #eed49466}
+.mascotScene.island{background:#02132e;display:block;isolation:isolate;overflow:hidden}
+.island:before,.island:after{display:none}
+.island canvas.tideFX{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.islandBoard{position:absolute;left:50%;transform:translate(-50%,-50%);z-index:2;pointer-events:none}
+.island .mascotSigil{animation:none;inset:0;width:100%;height:100%;z-index:1}
+.island .creditOrbit{animation-duration:6s}.island .creditOrbitInner{animation-duration:9s}
+.islandGuest,.islandHero{position:absolute;left:50%;top:50%;aspect-ratio:1;width:18.7%;z-index:3;filter:drop-shadow(0 4px 4px #002947aa) drop-shadow(0 0 8px #fff5a8)}
+.islandGuest img,.islandGuest .art,.island .islandFace{display:block;width:100%;height:100%;object-fit:contain;margin:0;background-position:center;animation:none}
+.islandHero{width:49.25%;z-index:5;filter:drop-shadow(0 6px 5px #00253888) drop-shadow(0 0 14px #fffaca)}
+.islandFace>g>path,.islandFace circle{transform-box:fill-box;transform-origin:80% 65%;animation:leafFlick 1.28s ease-in-out infinite alternate}
+.islandFace>g>path:nth-of-type(3){animation-direction:alternate-reverse}
+.islandFace circle{transform-origin:center;animation:islandBlink 3s infinite}
+@keyframes leafFlick{from{transform:rotate(-6deg)}to{transform:rotate(7deg)}}
+@keyframes islandBlink{0%,45%,51%,100%{transform:scaleY(1)}48%{transform:scaleY(.08)}}
+.islandName,.islandCredit{position:absolute;z-index:5;left:0;right:0;text-align:center;color:#fff7c2;text-shadow:0 2px 4px #021831,0 0 16px #00a189}
+.islandName{top:77%;font:700 clamp(11px,1.9vmin,18px)/1.2 serif;letter-spacing:.18em}
+.islandName strong{display:block;font:900 min(12vw,7.8dvh,74px)/1.2 "Yu Mincho",serif;letter-spacing:.12em}
+.islandCredit{bottom:3%;font:600 clamp(10px,1.65vmin,15px)/1.25 sans-serif}
+.island .mascotGlyph{animation-delay:calc(2.48s + var(--pd))}
+.island .mascotNext{top:auto;bottom:6%;right:3%}
+@media(max-aspect-ratio:4/5){.island .mascotNext{top:9%;bottom:auto}}
+@media(prefers-reduced-motion:reduce){.island *{animation:none!important}}
 </style>
 <canvas id="bg"></canvas><main id="ui"></main><header><b>海天の神託</b><div class="row"><button id="musicBtn">♫ BGM</button><button id="audioBtn" aria-pressed="true">音 ON</button><button id="bookBtn">迎春図鑑</button></div></header><div class="frame"></div><dialog id="modal"></dialog>
 <script>
@@ -1136,7 +1158,7 @@ function startMusic(){
  for(const name of ['pointerdown','touchend','click','keydown'])document.addEventListener(name,warmMusic,{capture:true,passive:true})
  if(window.AudioContext||window.webkitAudioContext)soundOn(true)
 }
-function switchTo(m){mode=m;age=0;$('bookBtn').hidden=m!=='home';mix();$('musicBtn').hidden=m!=='home'}
+function switchTo(m){if(m!=='mascot')islandFrame=null;mode=m;age=0;$('bookBtn').hidden=m!=='home';mix();$('musicBtn').hidden=m!=='home'}
 let motionToken=0,motionTimer,accelerometer
 function createShakeDetector(){
  let baseline=null,started=0,last=0,peak=null,peakAt=0,firstAt=0,strokes=0,progress=0,done=false
@@ -1367,15 +1389,87 @@ function copyrightSigil(copy){
 function copyrightGlyphs(copy){
  return Array.from(copy).map((ch,i)=>{const a=i*2.399963,dist=32+(i%5)*2;return '<i aria-hidden="true" class="mascotGlyph" style="--px:'+(50+Math.cos(a)*dist).toFixed(1)+'%;--py:'+(45+Math.sin(a)*dist).toFixed(1)+'%;--dx:'+(Math.cos(a)*58).toFixed(0)+'px;--dy:'+(Math.sin(a)*58).toFixed(0)+'px;--pd:'+(i%8*.12).toFixed(2)+'s">'+ch+'</i>'}).join('')
 }
-function mascotMarkup(guestMarkup,hero,copy){
- const sparks=Array.from({length:42},(_,i)=>'<i class="mascotSpark" style="--px:'+((i*37.19)%100)+'%;--py:'+((i*23.73)%100)+'%;--pd:'+(-i*.173)+'s"></i>').join('')
- const points=[[50,10],[76.87005768508881,21.129942314911197],[88,48],[76.87005768508881,74.8700576850888],[50,86],[23.129942314911197,74.87005768508881],[12,48.00000000000001],[23.129942314911187,21.129942314911197]]
- return '<div class="mascotScene">'+sparks+copyrightGlyphs(copy)+'<div class="mascotStage">'+copyrightSigil(copy)+'<div class="mascotRing"></div>'+points.map(([x,y],i)=>'<div class="mascotGuest" style="--x:'+x+'%;--y:'+y+'%;--delay:'+(1.05+i*.14)+'s">'+guestMarkup(i)+'</div>').join('')+'<div class="mascotHero"><img alt="ナウルん" src="'+hero+'"></div></div><div class="mascotTitle"><small>✦　SPECIAL ENCOUNTER　✦</small><h2>ナウルん</h2><p>初代マスコットと仲間たち</p></div><div class="mascotCredit">'+copy+'</div><button class="mascotNext">次へ ›</button></div>'
+const islandDuration=7.6
+function islandGuests(lookup,random=Math.random){
+ const bag=[43,44,48,59,64,76,77,78,79,80,81,82,83,87,89,91].map(lookup).filter(Boolean)
+ for(let j=bag.length-1;j>0;j--){const k=Math.floor(random()*(j+1));[bag[j],bag[k]]=[bag[k],bag[j]]}
+ return bag.slice(0,8)
 }
+function mascotMarkup(guestMarkup,hero,copy){
+ const art=decodeURIComponent(hero.split(',')[1]).replace('<svg ','<svg class="islandFace" role="img" aria-label="ナウルん" ')
+ return '<div class="mascotScene island"><canvas class="tideFX"></canvas>'+copyrightGlyphs(copy)+'<div class="islandBoard">'+copyrightSigil(copy)+Array.from({length:8},(_,i)=>'<div class="islandGuest">'+guestMarkup(i)+'</div>').join('')+'<div class="islandHero">'+art+'</div></div><div class="islandName"><small>初代マスコットと仲間たち</small><strong>ナウルん</strong></div><div class="islandCredit">'+copy+'</div><button class="mascotNext">次へ ›</button></div>'
+}
+function islandShow(root,cue){
+ const scene=root.querySelector('.island'),canvas=scene.querySelector('canvas'),p=canvas.getContext('2d'),board=scene.querySelector('.islandBoard'),seal=board.querySelector('.mascotSigil'),hero=board.querySelector('.islandHero'),friends=[...board.querySelectorAll('.islandGuest')],name=scene.querySelector('.islandName'),credit=scene.querySelector('.islandCredit')
+ const small=matchMedia('(prefers-reduced-motion: reduce)').matches,pi=Math.PI,tau=2*pi
+ const sat=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=sat(x);return x*x*(3-2*x)}
+ const events=[[.25,0],[1.02,1],[1.93,0],[2.77,2],[3.75,3],[4.43,1],[4.96,4]]
+ let next=0,W,H,R,Y,lastW,lastH
+ function ring(r,ratio,y,a,ink,weight){
+  if(a<=0||r<=0)return
+  p.globalAlpha=sat(a);p.strokeStyle=ink;p.lineWidth=weight;p.beginPath();p.ellipse(0,y,r,r*ratio,0,0,tau);p.stroke()
+ }
+ function frame(time){
+  const t=small?6:time
+  const w=scene.clientWidth,h=scene.clientHeight
+  if(!w||!h)return
+  if(w!==lastW||h!==lastH){
+   lastW=W=w;lastH=H=h;const d=Math.min(devicePixelRatio||1,1.6,1600/Math.max(w,h))
+   canvas.width=w*d;canvas.height=h*d;p.setTransform(d,0,0,d,0,0)
+   R=Math.min(w*.46,h*.344,405);Y=h*.408
+   board.style.cssText='width:'+R*2+'px;height:'+R*2+'px;top:'+Y+'px'
+  }
+  while(next<events.length&&events[next][0]<=time){const [at,n]=events[next++];if(!small&&time-at<.28)cue(n)}
+  const rise=ease((t-2.68)/1.08),hit=Math.exp(-Math.pow((t-3.78)*5,2)),settle=ease((t-3.9)/1.22)
+  p.clearRect(0,0,W,H);p.save();p.translate(W/2,Y)
+  const sea=R*(.19+.54*rise),sun=p.createRadialGradient(0,0,0,0,0,Math.max(W,H)*.75)
+  sun.addColorStop(0,'rgb('+Math.round(142+113*rise)+',249,'+Math.round(221-18*rise)+')');sun.addColorStop(.24,'#2aa699');sun.addColorStop(.58,'#104366');sun.addColorStop(1,'#020e2e')
+  p.globalAlpha=.24+.76*rise;p.fillStyle=sun;p.fillRect(-W/2,-Y,W,H)
+  p.save();p.rotate(t*.075);p.globalAlpha=.10+.18*hit;p.fillStyle='#fffeda'
+  for(let i=0;i<40;i++){p.rotate(tau/40);p.beginPath();p.moveTo(0,0);p.lineTo(R*2,-R*.03);p.lineTo(R*2,R*(.02+.09*(i%3)));p.fill()}p.restore()
+  const ocean=p.createLinearGradient(0,sea,0,H-Y);ocean.addColorStop(0,'#1eaeab');ocean.addColorStop(.22,'#126181');ocean.addColorStop(1,'#06122b')
+  p.globalAlpha=1;p.fillStyle=ocean;p.fillRect(-W/2,sea,W,H)
+  for(let i=0;i<135;i++){
+   const z=(i*.61803+t*.115)%1,x=((i*.317+Math.sin(t*1.8+i)*.013)%1-.5)*W
+   p.globalAlpha=(1-z)*(.18+.46*Math.pow(Math.cos(i+t*2),4));p.fillStyle=Math.abs(x)<R*.22?'#ffec98':'#afffff'
+   p.fillRect(x,sea+z*z*(H-Y-sea),R*(.012+.12*z),1+z)
+  }
+  for(let i=0;i<5;i++){const q=(t*.67+i/5)%1;ring(R*(.12+.98*q),.15,sea,(1-q)*.68,'#cafff3',1.4)}
+  for(let i=0;i<108;i++){
+   const a=i*2.39996+t*.08,l=R*(.28+1.16*((i*.712+t*.053)%1)),x=Math.cos(a)*l,y=Math.sin(a)*l
+   const v=R*(.002+.008*Math.pow(Math.cos(t*2+i),6));p.fillStyle=i%3?'#fff4b6':'#afffe3';p.globalAlpha=.78;p.fillRect(x-v*1.6,y-v*.28,v*3.2,v*.56);p.fillRect(x-v*.28,y-v*1.6,v*.56,v*3.2)
+  }
+  for(let i=0;i<3;i++){let q=sat((t-2.74-i*.18)/1.62);ring(R*q*1.58,.24+.76*q,sea*(1-q),Math.sin(pi*q)*.94,'#fffcc5',1+4*(1-q))}
+  for(let i=0;i<145;i++){
+   const q=(t-2.72-(i%13)*.022)/(1.3+(i%9)*.116);if(q<0||q>1)continue
+   const x=(i%2?1:-1)*R*q*(.45+1.44*(i*.619%1)),y=R*(.19-4*q*(1-q)*(.27+1.05*(i*.437%1))+.67*q*q)
+   p.globalAlpha=1-q*q;p.fillStyle=i%4?'#dcffff':'#fff3a1';p.beginPath();p.ellipse(x,y,R*.006,R*(.009+.022*(i%5)/5),q*6+i,0,tau);p.fill()
+  }
+  p.restore()
+  seal.style.opacity=ease((t-.42)/1.25);seal.style.transform='perspective('+R*3+'px) translateY('+(1-rise)*R*.17+'px) rotateX('+(77*(1-rise))+'deg) scale('+(.33+.52*ease((t-.48)/1.86)+.083*hit)+')'
+  for(let i=0;i<8;i++){
+   const u=sat((t-.52-i*.155)/1.18),a=i*pi/4-pi/2+(1-ease((t-1.1)/3.98))*tau*.84+(1-u)*.58
+   const r=R*(.674+1.95*(1-u)**3-.20*Math.sin(pi*rise)+.105*hit)
+   const x=Math.cos(a)*r,y=Math.sin(a)*r*(.21+.79*rise)+R*((1-rise)*.105+.023*Math.sin(t*3+i*1.9))
+   const el=friends[i];el.style.opacity=ease(u*3);el.style.transform='translate(-50%,-50%) translate('+x+'px,'+y+'px) rotate('+(8*Math.sin(t*2+i)+105*(1-u))+'deg) scale('+(.72+.28*rise+.2*Math.sin(a)*(1-rise)+.17*hit)+')'
+  }
+  const peek=ease((t-.66)/.52)-ease((t-2.16)/.37),jump=sat((t-2.67)/1.12)
+  const pos=R*((1-rise)*(.68-.285*peek)-.78*Math.sin(pi*jump)-.13*Math.sin(pi*sat((t-3.79)/.64))+.024*settle*Math.sin(t*3))
+  const scale=1+.46*Math.sin(pi*jump)+.11*hit
+  hero.style.opacity=ease((t-.52)/.31);hero.style.transform='translate(-50%,-50%) translateY('+pos+'px) scale('+scale+')'
+  hero.style.clipPath=t<3.13?'inset(0 0 '+Math.max(0,50+(pos-sea)/(.985*R)*100)+'% 0)':'none'
+  hero.firstElementChild.style.transform='rotate('+((1-rise)*Math.sin(t*6)*7+360*ease((t-2.76)/.83)+settle*Math.sin(t*3)*4)+'deg)'
+  name.style.opacity=ease((t-4.17)/.62);name.style.transform='translateY('+(1-ease((t-4.17)/.68))*32+'px)'
+  credit.style.opacity=ease((t-4.76)/.5)
+ }
+ frame(0);return frame
+}
+let islandFrame
 function mascotEncounterNY(){
- switchTo('mascot');chime(784,.7);chime(1568,.7,false,.72);
- const hero=draw.cards[index],guests=[43,44,48,76,77,78,79,80,81,83,89].map(num=>rows.find(c=>(c.number||c.id)===num)).filter(c=>c&&c.image).slice(0,8);
- ui.innerHTML=mascotMarkup(i=>'<img alt="" src="'+guests[i%guests.length].image+'">',hero.image,"©2021ナウル共和国政府観光局日本事務所ナウルん");
+ switchTo('mascot')
+ const hero=draw.cards[index],guests=islandGuests(num=>rows.find(c=>(c.number||c.id)===num&&c.image&&!['SECRET','EX','SP'].includes(c.rank)))
+ ui.innerHTML=mascotMarkup(i=>'<img alt="" src="'+guests[i].image+'">',hero.image,"©2021ナウル共和国政府観光局日本事務所ナウルん")
+ islandFrame=islandShow(ui,n=>{if(n===2)specialSound('wind');else if(n===3)specialSound('gong');else if(n===4)specialSound('bell');else chime(n?1175:659,.48)})
  ui.querySelector('.mascotNext').onclick=()=>bookReplay?showNyReplayCard():showCard(true)
 }
 function showCard(afterMascot=false){
@@ -1454,7 +1548,8 @@ function tick(ms){
  else if(age>2.92)fortune()
  }
  }
- if(mode==='mascot'&&age>4.2){if(bookReplay)showNyReplayCard();else showCard(true)}
+ if(mode==='mascot')islandFrame(age)
+ if(mode==='mascot'&&age>islandDuration){if(bookReplay)showNyReplayCard();else showCard(true)}
  sceneTick();render(now);requestAnimationFrame(tick)
 }
 home();if(nyArchiveRequested())album();requestAnimationFrame(tick);startMusic()
