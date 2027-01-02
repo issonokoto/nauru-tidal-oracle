@@ -283,6 +283,29 @@ body[data-rank=SP] .crest b{background-image:linear-gradient(#fffde4,#b6f96e 48%
 .mascotSpark{position:absolute;width:clamp(3px,.8vmin,8px);aspect-ratio:1;background:#fffbd3;box-shadow:0 0 14px 2px #d6fd85;transform:rotate(45deg);left:var(--px);top:var(--py);animation:mascotTwinkle 1.7s var(--pd) ease-in-out infinite alternate;pointer-events:none}
 @keyframes mascotTwinkle{0%{opacity:.16;transform:rotate(45deg) scale(.42)}100%{opacity:.94;transform:translateY(-12px) rotate(45deg) scale(1)}}
 .spRevealCredit{position:absolute;bottom:1.5%;left:50%;transform:translateX(-50%);width:95%;text-align:center;color:#ffedc7;font:10px/1.3 sans-serif;letter-spacing:0;pointer-events:none}
+
+/* The copyright invocation is itself the sigil and the source of its particles. */
+.mascotStage{width:min(76vw,60dvh,590px)}
+.mascotSigil{position:absolute;inset:-13%;width:126%;height:126%;pointer-events:none;overflow:visible;z-index:2;animation:creditSummon 1.35s cubic-bezier(.15,.75,.2,1) both}
+.mascotSigil svg{display:block;width:100%;height:100%;overflow:visible}
+.mascotSigil .creditOrbit{transform-box:view-box;transform-origin:50% 50%;animation:creditWheel 7s linear infinite}
+.mascotSigil .creditOrbitInner{transform-box:view-box;transform-origin:50% 50%;animation:creditWheelReverse 11s linear infinite}
+.mascotSigil text{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-weight:800;fill:#fffbd0;paint-order:stroke;stroke:#274a2c;stroke-width:1.3px;stroke-linejoin:round;filter:drop-shadow(0 0 4px #e8ff7b);letter-spacing:.5px}
+.mascotSigil .creditOrbitInner text{fill:#e9ffa1;stroke-width:1px;opacity:.85}
+.mascotSigil .creditLine{fill:none;stroke:#f8f5ad;stroke-width:1;opacity:.88}
+.mascotSigil .creditSealDot{fill:#fff7aa;stroke:#719d4d;stroke-width:1;filter:drop-shadow(0 0 4px #e8ff7b)}
+.mascotGuest{z-index:4}.mascotHero{z-index:5}
+.mascotGlyph{position:absolute;z-index:1;left:var(--px);top:var(--py);color:#f1ffac;font:800 clamp(12px,2.3vmin,22px)/1 "Yu Mincho",serif;text-shadow:0 0 8px #caff66,0 0 18px #a6ee51;pointer-events:none;animation:creditGlyph 3.1s var(--pd) both}
+.mascotCredit{z-index:8;font:700 clamp(10px,1.6vmin,14px)/1.35 sans-serif;bottom:3.2%;letter-spacing:.02em;animation:creditInscription .8s 2.55s both}
+.mascotCredit:before,.mascotCredit:after{content:"";display:block;width:min(66vw,480px);height:1px;margin:5px auto;background:linear-gradient(90deg,transparent,#ffeba4,transparent)}
+@keyframes creditSummon{0%{opacity:0;transform:scale(.25) rotate(-75deg)}65%{opacity:1;transform:scale(1.08) rotate(8deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes creditWheel{from{transform:rotate(-40deg)}to{transform:rotate(320deg)}}
+@keyframes creditWheelReverse{from{transform:rotate(30deg)}to{transform:rotate(-330deg)}}
+@keyframes creditGlyph{0%{opacity:0;transform:translate(0,20px) scale(.42) rotate(-40deg)}18%{opacity:.9}62%{opacity:.65}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.5) rotate(90deg)}}
+@keyframes creditInscription{from{opacity:0;transform:translateY(-9px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:none}}
+@media(max-aspect-ratio:1/1){.mascotStage{top:43%;width:min(74vw,51dvh)}.mascotTitle{bottom:13%}.mascotCredit{bottom:3.4%}}
+@media(max-height:500px){.mascotStage{top:41%;width:min(51dvh,52vw)}.mascotCredit{bottom:1.5%}.mascotTitle{bottom:9%}}
+@media(prefers-reduced-motion:reduce){.mascotSigil,.mascotSigil .creditOrbit,.mascotSigil .creditOrbitInner,.mascotCredit{animation:none!important}.mascotGlyph{display:none}}
 </style>
 <canvas></canvas><div id=veil></div><canvas id=light></canvas><header><button id=snd>音を出す</button><div id="community">みんなの累計召喚数<b id="globalCount">…</b></div><button id=book>図鑑</button></header><main>星を集めています…</main><aside></aside><dialog></dialog>
 <script>
@@ -1194,10 +1217,19 @@ play(156,.82,.54,.51,'sine',.002,32);play(2800,.82,.21,.29,'air',.003,72)
 ;[440,659,880].forEach((f,i)=>bell(f,.95+i*.14,.13))
 }
 function startJourney(){phase('fly');journey();if(festive)[392,494,587,784,988,1175,1568].forEach((f,i)=>bell(f,.75+i*.31,.12));say('つかまって！');main.innerHTML='<p class=caption>'+(festive?'聖夜の贈り物':'海天の門、開放')+'</p>'}
+function copyrightSigil(copy){
+ const full=String(copy).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+ const repeat=(path,size,len)=>[2,35.333,68.666].map(o=>'<text font-size="'+size+'" textLength="'+len+'" lengthAdjust="spacing"><textPath href="#'+path+'" startOffset="'+o+'%">'+full+'</textPath></text>').join('')
+ const dots=Array.from({length:24},(_,i)=>{const rad=i*Math.PI/12;return '<circle class="creditSealDot" cx="'+(300+292*Math.sin(rad)).toFixed(2)+'" cy="'+(300-292*Math.cos(rad)).toFixed(2)+'" r="'+(i%3?2:4)+'"/>'}).join('')
+ return '<div class="mascotSigil" aria-hidden="true"><svg viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg"><defs><path id="creditOuterPath" d="M300 23 A277 277 0 1 1 300 577 A277 277 0 1 1 300 23"/><path id="creditInnerPath" d="M300 65 A235 235 0 1 1 300 535 A235 235 0 1 1 300 65"/></defs><g class="creditOrbit"><circle class="creditLine" cx="300" cy="300" r="289"/><circle class="creditLine" cx="300" cy="300" r="252"/>'+dots+repeat('creditOuterPath',20,490)+'</g><g class="creditOrbitInner"><circle class="creditLine" cx="300" cy="300" r="243" stroke-dasharray="3 8"/><circle class="creditLine" cx="300" cy="300" r="214"/>'+repeat('creditInnerPath',16,421)+'</g></svg></div>'
+}
+function copyrightGlyphs(copy){
+ return Array.from(copy).map((ch,i)=>{const a=i*2.399963,dist=32+(i%5)*2;return '<i aria-hidden="true" class="mascotGlyph" style="--px:'+(50+Math.cos(a)*dist).toFixed(1)+'%;--py:'+(45+Math.sin(a)*dist).toFixed(1)+'%;--dx:'+(Math.cos(a)*58).toFixed(0)+'px;--dy:'+(Math.sin(a)*58).toFixed(0)+'px;--pd:'+(i%8*.12).toFixed(2)+'s">'+ch+'</i>'}).join('')
+}
 function mascotMarkup(guestMarkup,hero,copy){
  const sparks=Array.from({length:42},(_,i)=>'<i class="mascotSpark" style="--px:'+((i*37.19)%100)+'%;--py:'+((i*23.73)%100)+'%;--pd:'+(-i*.173)+'s"></i>').join('')
  const points=[[50,10],[76.87005768508881,21.129942314911197],[88,48],[76.87005768508881,74.8700576850888],[50,86],[23.129942314911197,74.87005768508881],[12,48.00000000000001],[23.129942314911187,21.129942314911197]]
- return '<div class="mascotScene">'+sparks+'<div class="mascotStage"><div class="mascotRing"></div>'+points.map(([x,y],i)=>'<div class="mascotGuest" style="--x:'+x+'%;--y:'+y+'%;--delay:'+(1.05+i*.14)+'s">'+guestMarkup(i)+'</div>').join('')+'<div class="mascotHero"><img alt="ナウルん" src="'+hero+'"></div></div><div class="mascotTitle"><small>✦　SPECIAL ENCOUNTER　✦</small><h2>ナウルん</h2><p>初代マスコットと仲間たち</p></div><div class="mascotCredit">'+copy+'</div><button class="mascotNext">次へ ›</button></div>'
+ return '<div class="mascotScene">'+sparks+copyrightGlyphs(copy)+'<div class="mascotStage">'+copyrightSigil(copy)+'<div class="mascotRing"></div>'+points.map(([x,y],i)=>'<div class="mascotGuest" style="--x:'+x+'%;--y:'+y+'%;--delay:'+(1.05+i*.14)+'s">'+guestMarkup(i)+'</div>').join('')+'<div class="mascotHero"><img alt="ナウルん" src="'+hero+'"></div></div><div class="mascotTitle"><small>✦　SPECIAL ENCOUNTER　✦</small><h2>ナウルん</h2><p>初代マスコットと仲間たち</p></div><div class="mascotCredit">'+copy+'</div><button class="mascotNext">次へ ›</button></div>'
 }
 function mascotEncounter(){
  phase('mascot');reset();say('');g.clearRect(0,0,w,h);bell(784,0,.13);bell(1568,.72,.075);
