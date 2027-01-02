@@ -80,7 +80,7 @@ body[data-rank=UR] .crest b{background-image:linear-gradient(160deg,#fff9c6 13%,
 body[data-s=card] aside{bottom:3%}body[data-s=card] aside .art{width:min(6vw,10vh);pointer-events:none}
 @media(max-aspect-ratio:1/1){.crest{left:24%;top:17%}.crest b{font-size:min(17vw,9.4vh)}.crest span{font-size:4vw}.titleband{top:59%}.titleband .long{width:92%;font-size:min(3.9vw,2.4vh)}.titleband h2{width:95%}.advance{inset:auto 5% 3%;display:flex;align-items:center;justify-content:space-between}body[data-s=card] aside{bottom:11%;top:auto}body[data-s=card] aside .art{width:14vw}.counter{font-size:11px;top:3%}}
 @media(max-height:500px) and (orientation:landscape){.titleband .long{width:54%}.advance small{font-size:9px}.advance{bottom:2%}.titleband{top:62%}}
-@media(prefers-reduced-motion:reduce){.arrival,.crest,.crest span,.titleband,.orbit,.medal .art,.arrival .art{animation:none}}
+@media(prefers-reduced-motion:reduce){.orbit,.medal .art{animation:none}}
 #shelf{grid-auto-rows:max-content;align-items:start}.seal{width:100%;height:auto;min-height:max-content;aspect-ratio:auto;padding:5px 0}.seal .art{width:75%}.archive .folio>*{min-width:0}.rates article{min-width:0}.rates table{overflow-wrap:anywhere}.rates th,.rates td{padding-inline:3px}
 @media(max-width:390px){.rates article{padding-inline:3%}.rates td{font-size:11px}.index .progress{gap:6px}.erase{padding:4px}.bio h2.dense{font-size:min(3.3vw,1.7vh)}}@media(max-aspect-ratio:1/1){.medal{height:min(18vh,47vw);top:32%}.bio{top:59%}.page button{top:32%}}body[data-s=silent] .caption{bottom:17%;font-size:clamp(15px,2vw,32px);letter-spacing:.17em;animation:legend 1.65s both}
 @keyframes legend{0%,100%{opacity:0}25%,75%{opacity:1}to{letter-spacing:.29em}}
@@ -157,9 +157,7 @@ body[data-s=fly] .caption.rise{bottom:14%;font:900 min(7vh,10vw) Cinzel,Georgia;
 .tide .arrival[data-wave="shadow"]{filter:brightness(0) saturate(0);opacity:.83;scale:.77;clip-path:circle(50%)}
 .tide .arrival[data-wave="shadow"] .art{filter:none}
 .tide[data-s=silent] .caption{text-shadow:0 1px 4px #010725,0 0 12px #01072c}
-@media(prefers-reduced-motion:reduce){
- .tide .caption,.tide aside,.tide aside .art,.tide .crest,.tide .crest span,.tide .titleband,.tide .card,.tide .card:after,.tide #veil{animation:none!important}
-}
+
 body.rejected{filter:grayscale(1);background:#090909}
 body.rejected #veil{background:radial-gradient(ellipse at 50% 38%,#ffffff69,transparent 45%),linear-gradient(#090a11aa,#10132122 43%,#080914f5 79%),var(--sea) center/cover;animation:unseal 1.3s both}
 body.rejected[data-s=silent] #veil{background:radial-gradient(ellipse,#404040,#020202)}
@@ -195,7 +193,7 @@ body[data-s=notice] main{z-index:2;overflow:hidden}
 @keyframes tape{from{transform:translateX(100%)}}
 @keyframes tapeReturn{to{transform:translateX(-100%)}}
 @keyframes dispatchOut{to{opacity:0;transform:scale(1.15)}}
-@media(prefers-reduced-motion:reduce){.dispatch,.dispatch:before,.dispatch:after,.dispatch *{animation:none!important}}
+
 
 .santa{position:relative}
 .art.santa>i{position:absolute;left:-8%;top:-25%;width:116%;height:125%;background-size:contain;pointer-events:none;z-index:2}
@@ -1196,7 +1194,7 @@ function winterNight(t,u){let k=state==="card"?tier(cards[idx]):best
 
 
 function snowfall(t){
- if(still.matches)t=2
+ if(still.matches&&['home','result'].includes(state))t=2
  g.save()
  for(let j=0;j<155;j++){
  let [x,y,z,l]=stars[j],X=x*w+Math.sin(t*.55+l*40)*r*.042,Y=((y+t*(.023+z*.064))%1)*h
@@ -1388,7 +1386,7 @@ let now=idx
 revealTimer=setTimeout(()=>{if(state==='card'&&idx===now){if(n===SECRET){play(87,0,3,.31,'sine',.03,43);[440,659,880].forEach((f,i)=>bell(f,.18*i,.08))}else flourish(k)}},delay*1000)
 say(greeting(n));guide.style.animation='none';void guide.offsetWidth;guide.style.animation='arrive .42s '+(delay+.42)+'s backwards'
 main.innerHTML='<div class=counter>'+String(idx+1).padStart(2,'0')+'　/　10</div><div class=tracker>'+cards.map((_,i)=>'<b class='+ (i===idx?'now':i<idx?'past':'future')+'></b>').join('')+'</div><div class=arrival>'+sprite(n)+'</div><div class=crest><b>'+rarity(n)+'</b><div>'+Array.from({length:k+2},(_,i)=>'<span style="--i:'+i+'">✦</span>').join('')+'</div></div><div class=titleband><em>No. '+serial(n)+(fresh[idx]?'　 <strong>NEW</strong>':'')+'</em><h2 class="'+(name.length>15?'long':'')+'">'+name+'</h2></div><div class=advance><button onclick="event.stopPropagation();auto=!auto;this.innerText=auto?\'自動送り ON\':\'自動送り OFF\'">自動送り '+(auto?'ON':'OFF')+'</button><small>タップで次へ　▸</small></div>'
-if(jellyMoment()&&!still.matches)main.querySelector('.arrival').dataset.wave='far'
+if(jellyMoment())main.querySelector('.arrival').dataset.wave='far'
 if(holdNew){
  main.querySelector('.advance small').textContent='初獲得　タップで次へ ▸'
  book.innerText='次へ ▸'
@@ -1765,28 +1763,28 @@ function contact(age,R,c){
 }
 function tideCard(t,u,k,c){
  let age=u-.92,R=Math.min(h*.222,w*.312),target=main.querySelector('.arrival')
- const wave=still.matches||age>=0?'land':age>=-.20?'shadow':'far'
+ const wave=age>=0?'land':age>=-.20?'shadow':'far'
  if(target.dataset.wave!==wave)target.dataset.wave=wave
  g.save();g.globalCompositeOperation='source-over'
- if(age<-.20&&!still.matches)whaleEye(u+1.65,1-smooth((u-.24)/.48))
+ if(age<-.20 )whaleEye(u+1.65,1-smooth((u-.24)/.48))
  g.translate(w*.5,h*.375)
- if(!still.matches){
+ {
   g.fillStyle='rgba(2,9,30,'+(.52*(1-smooth(age/.25))*smooth(u/.63))+')';g.fillRect(-w,-h,w*2,h*2)
  }
  g.globalCompositeOperation='lighter'
- if(age<0&&!still.matches){
+ if(age<0 ){
   let q=smooth((age+.60)/.60),radius=R*(.145+.84*q)
   radius*=smooth(u/.34)
   glow(0,0,radius*1.41,c)
   pearl(0,0,radius,'#a1f5ff',age<-.21,1+.07*Math.cos(q*PI*2))
  }else{
-  const hold=still.matches?1:age
+  const hold=age
   g.globalAlpha=.34;glow(0,0,R*1.27,c)
   g.globalAlpha=.91
-  if(!still.matches&&age<1.76)contact(age,R,c)
+  if(age<1.76)contact(age,R,c)
   if(hold>.12){
    g.globalAlpha=.74*smooth((hold-.12)/.33)
-   sigil(still.matches?0:t,Math.min(hold,1.5),k,R)
+   sigil(t,Math.min(hold,1.5),k,R)
   }
  }
  g.restore()
@@ -1822,7 +1820,7 @@ function rainbowMoon(now,R,reflected){
  g.restore()
 }
 function tideEclipse(u){
- if(still.matches){whaleEye(1.6,1);return}
+
  if(u>=.735){whaleEye(u,1);return}
  const mx=w*.5,my=h*.375,R=Math.min(w*.177,h*.123),line=my+R*1.25
  g.save();g.globalCompositeOperation='source-over'

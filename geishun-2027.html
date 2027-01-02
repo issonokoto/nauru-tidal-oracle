@@ -53,7 +53,7 @@ dialog{background:linear-gradient(140deg,#41182b,#151327);color:#ffe6ab;border-c
 #paper.rare{box-shadow:0 0 100px #ffb528,0 0 0 6px #b9210e}
 @keyframes unfurl{from{clip-path:inset(45% 0);transform:scale(.75)}to{clip-path:inset(-120%);transform:scale(1)}}
 @media(max-width:550px){#paper h2{font-size:min(8vh,15vw)}#tips h2{letter-spacing:.04em}}
-@media(prefers-reduced-motion:reduce){#paper{animation:none}}
+
 
 #oracle canvas{display:block;flex:none;width:1.24em;height:3.72em}
 #modal:has(#musicMenu){width:min(90vw,490px);padding:clamp(16px,4vmin,36px);border:4px double #e0b45e}
@@ -440,7 +440,7 @@ function writeOracle(name){
  board.replaceChildren(a)
 }
 let pulse=0,burst=0
-let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+let reduced=false
 function ritual(t){
  if(!['play','tip','fortune'].includes(mode))return
  let tip=mode==='tip',reveal=mode==='fortune',rare=reveal&&[0,1,7].includes(table.indexOf(draw.f))
@@ -1032,10 +1032,10 @@ function reverseFate(p,x,y,r,t){
  }
 }
 function cinemaPaint(){
- let p=ctx,x=W*.5,y=H*.507,r=Math.min(W*(sequence?.935:.80),H*.878),t=reduced?(age<2.5&&sequence?age:sequence?3.22:3.45):age
+ let p=ctx,x=W*.5,y=H*.507,r=Math.min(W*(sequence?.935:.80),H*.878),t=age
  p.save()
  if(sequence)reverseFate(p,x,y,r,t);else victory(p,x,y,r,t)
- if(!reduced){
+ {
  const q=t-(sequence?2.62:2.51)
  if(q>0){
   for(let j=1;j<=265;j++){
@@ -1378,7 +1378,7 @@ function fortune(){
  $('open').textContent='演出一覧へ';$('open').onclick=()=>{home();previewFestival()}
  $('paper').insertAdjacentHTML('beforeend','<p><button id="againDemo">もう一度見る</button></p>')
  $('againDemo').onclick=()=>{let f=rehearsal;home();rehearsal=f;begin();$('auto').click()}
- }else $('open').onclick=showCard
+ }else $('open').onclick=()=>showCard()
 }
 function copyrightSigil(copy){
  const full=String(copy).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
@@ -1543,7 +1543,7 @@ function tick(ms){
  $('rig').style.opacity=1-f
  let o=$('oracle');o.style.opacity=f;o.style.transform='translateY('+((1-f)*26)+'vh) scale(' +(.18+.82*f+Math.sin(f*Math.PI)*.1)+') rotateY('+((1-f)*190)+'deg)'
  if(age>.82&&burst===0){burst=1;chime(530,.14,true)}
- if(age>1.48&&burst===1){burst=2;if(draw.f!==table[7])specialSound("bell");light=reduced?0:.22}
+ if(age>1.48&&burst===1){burst=2;if(draw.f!==table[7])specialSound("bell");light=.22}
  if(draw.f===table[0]&&age>1.54||draw.f===table[7]&&age>2.4)sceneStart()
  else if(age>2.92)fortune()
  }
