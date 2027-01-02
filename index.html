@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>function ny27Active(){const now=Date.now();return now>=Date.parse('2027-01-01T00:00:00+09:00')&&now<Date.parse('2027-01-08T00:00:00+09:00')}
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="./album-catalog.js"></script><script>function ny27Active(){const now=Date.now();return now>=Date.parse('2027-01-01T00:00:00+09:00')&&now<Date.parse('2027-01-08T00:00:00+09:00')}
 function ny27Switch(force=false){
  if(!/^https?:$/.test(location.protocol))return false;
  const active=ny27Active();
@@ -307,7 +307,7 @@ body[data-rank=SP] .crest b{background-image:linear-gradient(#fffde4,#b6f96e 48%
 @media(max-height:500px){.mascotStage{top:41%;width:min(51dvh,52vw)}.mascotCredit{bottom:1.5%}.mascotTitle{bottom:9%}}
 @media(prefers-reduced-motion:reduce){.mascotSigil,.mascotSigil .creditOrbit,.mascotSigil .creditOrbitInner,.mascotCredit{animation:none!important}.mascotGlyph{display:none}}
 .page .archiveReplayActions{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}.page .archiveReplayActions button{position:static;translate:none;width:auto;min-height:32px;border-radius:8px;padding:5px 10px;font:700 12px/1.4 sans-serif;background:#173a48;color:#fff7bd;border:1px solid #e6ce89}.page:has(.archiveReplayActions) .bio{overflow:auto;bottom:2%;scrollbar-width:thin}
-.bookSeasonTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;flex-shrink:0}.bookSeasonTabs button{padding:7px 3px;min-height:32px;font-size:clamp(11px,1.4vw,14px);white-space:nowrap;border-radius:8px}.bookSeasonTabs button[aria-pressed=true]{background:#ffe7a7;color:#182238;border-color:#fff1c7;text-shadow:none;box-shadow:0 0 9px #eed49466}@media(max-height:540px){.bookSeasonTabs button{min-height:25px;padding:3px}}
+.bookSeasonTabs{display:flex;overflow-x:auto;gap:5px;flex-shrink:0;min-width:0;scrollbar-width:thin;overscroll-behavior-x:contain}.bookSeasonTabs button{flex:1 0 auto}.bookSeasonTabs button{padding:7px 3px;min-height:32px;font-size:clamp(11px,1.4vw,14px);white-space:nowrap;border-radius:8px}.bookSeasonTabs button[aria-pressed=true]{background:#ffe7a7;color:#182238;border-color:#fff1c7;text-shadow:none;box-shadow:0 0 9px #eed49466}@media(max-height:540px){.bookSeasonTabs button{min-height:25px;padding:3px}}
 </style>
 <canvas></canvas><div id=veil></div><canvas id=light></canvas><header><button id=snd>音を出す</button><div id="community">みんなの累計召喚数<b id="globalCount">…</b></div><button id=book>図鑑</button></header><main>星を集めています…</main><aside></aside><dialog></dialog>
 <script>
@@ -629,9 +629,9 @@ function openSeasonBook(on){
  const id=chosen;activate(on)
  album(false,id>=crew.length||((id===SECRET||id===MASCOT)&&!count(id)||id===MASCOT&&festive)?0:id)
 }
-function seasonBookTabs(){
- return '<div class="bookSeasonTabs" aria-label="図鑑切り替え"><button aria-pressed="'+(!festive)+'" onclick="openSeasonBook(false)">通常</button><button aria-pressed="'+festive+'" onclick="openSeasonBook(true)">聖夜</button><button onclick="location.assign(&quot;./geishun-2027.html?archive=geishun&quot;)">迎春</button></div>'
-}
+function seasonBookTabs(){return OracleAlbums.albumTabs(festive?'christmas':'normal')}
+OracleAlbums.registerLocal('normal',()=>openSeasonBook(false))
+OracleAlbums.registerLocal('christmas',()=>openSeasonBook(true))
 function restoreMode(){if(archiveReplay)return;if(view!==null){activate(view);view=null}}
 function syncSeason(){
  if(archiveReplay||!original||dlg.open||state!=='home'||view!==null)return
@@ -1332,7 +1332,7 @@ chosen=n??(count(chosen)?chosen:Math.max(0,crew.findIndex((_,i)=>count(i))))
 let total=crew.filter((_,i)=>count(i)).length
 panel('archive',festive?'聖夜図鑑':'ナウル図鑑','<div class=folio><section id=plate></section><section class=index>'+seasonBookTabs()+'<div class=progress><button class=erase onclick="confirmReset()">図鑑をリセット</button> <meter value="'+total+'" max="'+crew.length+'"></meter> '+total+' / '+crew.length+'</div><nav>'+['すべて','UR','SSR','SR','R'].map((v,i)=>'<button onclick="filterBook('+[-1,3,2,1,0][i]+')">'+v+'</button>').join('')+(festive&&owned.ex?'<button onclick="exView()">EX ×'+owned.ex+'</button>':'')+'</nav><div id=shelf></div><div class=credit>ナウル共和国政府観光局「ナウルキャラクター図鑑」をもとに再描画した非公式ファン作品</div></section></div>')
 let keep=document.createElement('button');keep.className='keep';keep.onclick=()=>printPicture('book');dlg.querySelector('.bar h2').after(keep);dlg.classList.toggle('winter',festive)
-filterBook(-1)
+filterBook(-1);OracleAlbums.revealCurrent(dlg)
 }
 function confirmReset(){
 let total=crew.reduce((v,c,i)=>v+count(i),count(SECRET)+(festive?0:count(MASCOT)))

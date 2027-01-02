@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>迎春の神託 ｜ 海天の神託 2027・非公式ファン作品</title>
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="./album-catalog.js"></script><title>迎春の神託 ｜ 海天の神託 2027・非公式ファン作品</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#100e23;color:#fff3cd;font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;font-weight:bold;overflow:hidden;text-align:center;user-select:none;-webkit-user-select:none}
 #bg,main,.frame{position:fixed;inset:0;width:100%;height:100%}.frame{inset:1.6vmin;width:auto;height:auto;border:1px solid #ffdd9788;outline:1px solid #e7b87544;outline-offset:-5px;pointer-events:none;z-index:4}
@@ -144,7 +144,7 @@ body.demo header b:after{content:"演出プレビュー";font-size:clamp(12px,1.
 @media(max-aspect-ratio:1/1){.mascotStage{top:43%;width:min(74vw,51dvh)}.mascotTitle{bottom:13%}.mascotCredit{bottom:3.4%}}
 @media(max-height:500px){.mascotStage{top:41%;width:min(51dvh,52vw)}.mascotCredit{bottom:1.5%}.mascotTitle{bottom:9%}}
 @media(prefers-reduced-motion:reduce){.mascotSigil,.mascotSigil .creditOrbit,.mascotSigil .creditOrbitInner,.mascotCredit{animation:none!important}.mascotGlyph{display:none}}
-#modal .bookSeasonTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;flex-basis:100%}#modal .bookBar{flex-wrap:wrap}#modal .bookSeasonTabs button{padding:7px 4px;min-height:32px;border-radius:8px}#modal .bookSeasonTabs button[aria-pressed=true]{background:#ffe5a2;color:#402223;border-color:#fff0bd;text-shadow:none;box-shadow:0 0 9px #eed49466}
+#modal .bookSeasonTabs{display:flex;overflow-x:auto;gap:6px;width:100%;flex-basis:100%;min-width:0;scrollbar-width:thin;overscroll-behavior-x:contain}#modal .bookSeasonTabs button{flex:1 0 auto;white-space:nowrap}#modal .bookBar{flex-wrap:wrap}#modal .bookSeasonTabs button{padding:7px 4px;min-height:32px;border-radius:8px}#modal .bookSeasonTabs button[aria-pressed=true]{background:#ffe5a2;color:#402223;border-color:#fff0bd;text-shadow:none;box-shadow:0 0 9px #eed49466}
 </style>
 <canvas id="bg"></canvas><main id="ui"></main><header><b>海天の神託</b><div class="row"><button id="musicBtn">♫ BGM</button><button id="audioBtn" aria-pressed="true">音 ON</button><button id="bookBtn">迎春図鑑</button></div></header><div class="frame"></div><dialog id="modal"></dialog>
 <script>
@@ -1231,11 +1231,11 @@ document.addEventListener('keydown',e=>{if(bookReplay&&e.key==='Escape'){e.preve
 function popup(html,book=''){
  modal.classList.toggle('bookPanel',!!book)
  if(book){
-  modal.innerHTML='<div class="bookBar"><h2>迎春図鑑</h2><div class="row">'+(book==='detail'?'<button id="bookReturn">一覧へ</button>':'')+'<button id="bookClose">閉じる ×</button></div><div class="bookSeasonTabs" aria-label="図鑑切り替え"><button onclick="location.assign(&quot;./?mode=normal&amp;archive=normal&quot;)">通常</button><button onclick="location.assign(&quot;./?mode=normal&amp;archive=christmas&quot;)">聖夜</button><button aria-pressed="true" onclick="album()">迎春</button></div></div><div class="bookBody">'+html+'</div>'
+  modal.innerHTML='<div class="bookBar"><h2>迎春図鑑</h2><div class="row">'+(book==='detail'?'<button id="bookReturn">一覧へ</button>':'')+'<button id="bookClose">閉じる ×</button></div>'+OracleAlbums.albumTabs('geishun')+'</div><div class="bookBody">'+html+'</div>'
   $('bookClose').onclick=()=>modal.close()
   if(book==='detail')$('bookReturn').onclick=()=>album(true)
  }else modal.innerHTML=html+'<p class="row"><button onclick="modal.close()">閉じる</button></p>'
- mount(modal);if(!modal.open)modal.showModal();modal.scrollTop=0
+ mount(modal);if(!modal.open)modal.showModal();modal.scrollTop=0;if(book)OracleAlbums.revealCurrent(modal)
 }
 function rates(){popup('<h2>運勢と提供割合</h2><table><tr><th>運勢</th><th>確率</th><th>枚数</th><th>確定枠</th></tr>'+table.map(([f,p,n,r,k])=>'<tr><td>'+f+'</td><td>'+p+'%</td><td>'+n+'枚</td><td>'+guarantees(f,r,k)+'</td></tr>').join('')+'</table><p>残りの枠は独立抽選。R 64.49%、SR 25%、SSR 8%、UR 2%、SP 0.5%、SECRET 0.01%。SPは通常図鑑とは別の特別枠です。各レアリティ内では均等で重複あり。振る強さや操作方法で確率は変わりません。</p><p>超大吉（1%）は30枚のうち1枚がEX「年賀状用の羊」、大凶（1%）はEX「災い転じて福となす」1枚で確定です。図鑑と自分のおみくじ回数はこのブラウザに保存されます。通常版の図鑑とは別です。召喚枚数は全体の累計に加算され、おみくじを引くたびに全体のおみくじ回数が1回増えます。全体のおみくじ回数は集計機能の公開後からの記録です。</p>')}
 function ema(c,fresh=false,large=false,locked=false){
@@ -1256,6 +1256,7 @@ function album(restore=false){
  bind(modal)
  if(restore===true)modal.querySelector('.bookBody').scrollTop=bookOffset
 }
+OracleAlbums.registerLocal('geishun',()=>album())
 $('bookBtn').onclick=()=>album()
 function begin(){if(/^https?:$/.test(location.protocol)&&!ny27Active())return;if(ny27Switch(true))return;
  if(mode!=='home')return
