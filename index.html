@@ -255,13 +255,42 @@ body.noel[data-s=fly] #veil,body.noel[data-s=silent]:not(.rejected) #veil{backgr
 body.noel[data-s=result] #veil{background:#09051bb0}
 body.noel[data-s=card]:not(.rejected) #veil{background:radial-gradient(ellipse at 50% 38%,#1e164426,#08052499 55%,#04041eed),linear-gradient(0deg,#00001edd,transparent 55%)!important}
 @media(max-aspect-ratio:1/1){body.noel[data-s=home] #veil{background:linear-gradient(0deg,#000420cc,transparent 41%,#05041955)}}
-body[data-s=gift] main{background:radial-gradient(ellipse,#c58c53,#18333699 52%,#080e24aa);padding-bottom:6vh}body[data-s=gift] main canvas,dialog.exModal canvas{position:static;display:block;width:min(78vw,49dvh);height:auto;margin:0 auto 1vh;box-shadow:0 0 5vh #ffdf9080;animation:exRise .85s ease-out both}@keyframes exRise{from{transform:perspective(1200px) rotateY(-80deg) scale(.35);filter:brightness(4)}}dialog.exModal[open]{display:block;text-align:center;width:fit-content;height:auto;padding:2vh;background:#051820}.exTag{background:linear-gradient(115deg,#82202d,#0a4738);border:1px solid #ffdc87;color:#fff3ce;font-size:clamp(10px,2vh,17px);padding:.35em 1em}body[data-s=result] main:has(.exTag){gap:1vh}@media(max-aspect-ratio:1/1){body[data-s=gift] main{padding-bottom:12vh}}</style>
+body[data-s=gift] main{background:radial-gradient(ellipse,#c58c53,#18333699 52%,#080e24aa);padding-bottom:6vh}body[data-s=gift] main canvas,dialog.exModal canvas{position:static;display:block;width:min(78vw,49dvh);height:auto;margin:0 auto 1vh;box-shadow:0 0 5vh #ffdf9080;animation:exRise .85s ease-out both}@keyframes exRise{from{transform:perspective(1200px) rotateY(-80deg) scale(.35);filter:brightness(4)}}dialog.exModal[open]{display:block;text-align:center;width:fit-content;height:auto;padding:2vh;background:#051820}.exTag{background:linear-gradient(115deg,#82202d,#0a4738);border:1px solid #ffdc87;color:#fff3ce;font-size:clamp(10px,2vh,17px);padding:.35em 1em}body[data-s=result] main:has(.exTag){gap:1vh}@media(max-aspect-ratio:1/1){body[data-s=gift] main{padding-bottom:12vh}}
+/* Mascot encounter: independent from all other rare scenes. */
+.mascotScene{position:absolute;inset:0;z-index:7;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#fdf4ad 0%,#a6d668 25%,#285c62 52%,#061b30 83%);color:#fff9d6;text-align:center;isolation:isolate}
+.mascotScene:before{content:"";position:absolute;inset:-45%;z-index:-1;background:repeating-conic-gradient(from 0deg at 50% 50%,#fff4bf28 0deg 4deg,transparent 5deg 15deg);animation:mascotTurn 24s linear infinite;mask-image:radial-gradient(closest-side,#000,transparent)}
+.mascotScene:after{content:"";position:absolute;inset:3%;border:1px solid #f9deadad;box-shadow:inset 0 0 40px #163e49;pointer-events:none}
+.mascotStage{position:absolute;top:45%;left:50%;width:min(85vw,65dvh,640px);aspect-ratio:1;transform:translate(-50%,-50%);}
+.mascotStage .mascotRing{position:absolute;inset:5%;border:3px double #fff2ab;border-radius:50%;box-shadow:0 0 40px #fff8a8,inset 0 0 65px #efffaa;animation:mascotRing 2.4s both}
+.mascotStage .mascotRing:after{content:"";position:absolute;inset:7%;border:1px dashed #fff; border-radius:50%}
+.mascotHero{position:absolute;left:50%;top:47%;width:49%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:4;animation:mascotHero 1.35s .55s both;filter:drop-shadow(0 0 16px #fff6ad)}
+.mascotHero img,.mascotGuest img{width:100%;height:100%;object-fit:contain}
+.mascotGuest{position:absolute;left:var(--x);top:var(--y);width:24%;aspect-ratio:1;transform:translate(-50%,-50%);animation:mascotGuest .65s var(--delay) both;filter:drop-shadow(0 3px 3px #173f3d80)}
+.mascotGuest .art{width:100%;height:100%;margin:0}
+.mascotGuest canvas{width:100%;height:100%}
+.mascotTitle{position:absolute;bottom:10%;left:0;right:0;animation:mascotTitle .65s 1.8s both;text-shadow:0 2px 5px #102c2a,0 0 25px #d8ff80}
+.mascotTitle small{display:block;color:#fff5b6;letter-spacing:.24em;font-size:clamp(11px,2vw,17px)}
+.mascotTitle h2{font-size:clamp(30px,6vw,64px);margin:.1em 0;color:#fff7c2;letter-spacing:.13em}
+.mascotTitle p{font-size:clamp(12px,2.4vw,18px);margin:.15em}
+.mascotCredit{position:absolute;bottom:3.8%;left:3%;right:3%;font:10px/1.35 sans-serif;color:#fff8d6;text-shadow:0 1px 5px #06211b}
+.mascotScene .mascotNext{position:absolute;top:5%;right:5%;min-height:40px;z-index:8;background:#103637e8;color:#fff7c8;border:1px solid #fff4b2;font-size:12px;padding:8px 13px}
+@keyframes mascotTurn{to{transform:rotate(360deg)}}@keyframes mascotRing{from{opacity:0;transform:scale(.4) rotate(-35deg)}to{opacity:1;transform:scale(1) rotate(0)}}@keyframes mascotHero{0%{opacity:0;transform:translate(-50%,-50%) scale(.15) rotate(-12deg)}65%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}@keyframes mascotGuest{from{opacity:0;transform:translate(-50%,-25%) scale(.4)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}@keyframes mascotTitle{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@media(max-aspect-ratio:1/1){.mascotStage{top:43%;width:min(94vw,55dvh)}.mascotTitle{bottom:13%}}
+@media(max-height:500px){.mascotStage{top:42%;width:min(56dvh,55vw)}.mascotTitle{bottom:7%}.mascotTitle h2{font-size:26px}.mascotTitle p{display:none}.mascotCredit{bottom:2%}}
+@media(prefers-reduced-motion:reduce){.mascotScene *,.mascotScene:before{animation:none!important}}
+body[data-rank=SP] .crest b{background-image:linear-gradient(#fffde4,#b6f96e 48%,#fcffd2 51%,#36b798 78%,#fff6ae)}.card[data-mascot=true]{border-color:#d5fb8b;box-shadow:inset 0 0 12px #b8e65b,0 0 9px #baf88c66}.seal[data-id="-3"]{--c:#b9f77a!important}.mascotStage .mascotRing:before{content:"";position:absolute;inset:-7%;border:1px solid #ffefb269;border-radius:50%;background:repeating-conic-gradient(transparent 0 8deg,#fff5a85c 8deg 8.5deg,transparent 8.5deg 15deg);mask-image:radial-gradient(transparent 61%,#000 62%,#000 69%,transparent 70%);animation:mascotTurn 18s linear infinite}
+.mascotGuest{z-index:3}.mascotGuest:nth-child(3n){z-index:2}.mascotGuest img,.mascotGuest .art{filter:drop-shadow(0 0 8px #fcffd7aa)}
+.mascotSpark{position:absolute;width:clamp(3px,.8vmin,8px);aspect-ratio:1;background:#fffbd3;box-shadow:0 0 14px 2px #d6fd85;transform:rotate(45deg);left:var(--px);top:var(--py);animation:mascotTwinkle 1.7s var(--pd) ease-in-out infinite alternate;pointer-events:none}
+@keyframes mascotTwinkle{0%{opacity:.16;transform:rotate(45deg) scale(.42)}100%{opacity:.94;transform:translateY(-12px) rotate(45deg) scale(1)}}
+.spRevealCredit{position:absolute;bottom:1.5%;left:50%;transform:translateX(-50%);width:95%;text-align:center;color:#ffedc7;font:10px/1.3 sans-serif;letter-spacing:0;pointer-events:none}
+</style>
 <canvas></canvas><div id=veil></div><canvas id=light></canvas><header><button id=snd>音を出す</button><div id="community">みんなの累計召喚数<b id="globalCount">…</b></div><button id=book>図鑑</button></header><main>星を集めています…</main><aside></aside><dialog></dialog>
 <script>
-const crew=[],SECRET=-1
+const crew=[],SECRET=-1,MASCOT=-3
+crew[MASCOT]=["ナウルん",3,"わあ、先輩！ みんなも集まってきたで！","data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221080%22%20height%3D%221080%22%20viewBox%3D%220%200%20500%20500%22%3E%3Cg%20stroke%3D%22%23202415%22%20stroke-width%3D%225.2%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cellipse%20cx%3D%22171%22%20cy%3D%22393%22%20rx%3D%2242%22%20ry%3D%2223%22%20fill%3D%22%23926237%22%2F%3E%3Cellipse%20cx%3D%22331%22%20cy%3D%22393%22%20rx%3D%2242%22%20ry%3D%2223%22%20fill%3D%22%23926237%22%2F%3E%3Cellipse%20cx%3D%22245%22%20cy%3D%22270%22%20rx%3D%22151%22%20ry%3D%22115%22%20fill%3D%22%2395bd11%22%2F%3E%3Cpath%20d%3D%22M286%20118Q345%2077%20404%2096Q426%20108%20400%20128Q353%20151%20299%20142Q277%20139%20286%20118Z%22%20fill%3D%22%23008c42%22%2F%3E%3Cpath%20d%3D%22M406%20120Q418%20151%20411%20190Q408%20222%20396%20248Q385%20241%20387%20214Q390%20166%20406%20120Z%22%20fill%3D%22%23009846%22%2F%3E%3Cpath%20d%3D%22M423%20120Q459%20118%20481%20164Q506%20207%20482%20212Q462%20216%20441%20186Q416%20149%20423%20120Z%22%20fill%3D%22%23008c42%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke-width%3D%223.7%22%3E%3Cpath%20d%3D%22M300%20130L398%20107M429%20133Q451%20168%20478%20198M408%20130L397%20237%22%2F%3E%3Cpath%20d%3D%22M213%20315Q245%20354%20281%20315%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23151817%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22255%22%20r%3D%2217%22%2F%3E%3Ccircle%20cx%3D%22315%22%20cy%3D%22255%22%20r%3D%2217%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E","ナウル共和国政府観光局の初代マスコットキャラクター。みんなに囲まれて登場する特別な仲間。©2021ナウル共和国政府観光局日本事務所ナウルん"]
 // Negative index keeps ordinary roster numbering and progress unchanged. Save key 0 is reserved.
 crew[SECRET]=['概念JTC人事部（ボツ）',3,'……君、採用取り消しになったんじゃ？','data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2234%20630%20620%20620%22%20width%3D%221240%22%20height%3D%221240%22%3E%3Cg%20fill%3D%22white%22%20stroke%3D%22%23101010%22%20stroke-width%3D%229%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M230%20867H180Q159%20876%20157%20887L141%20922Q137%20938%20115%20945L86%20971%2072%20989V1017Q78%201031%20132%201029L158%20991Q178%20952%20193%20938Q207%20924%20231%20922M468%20880H494Q514%20876%20518%20859L529%20832%20532%20815V766Q551%20741%20571%20736H587Q614%20741%20612%20771Q587%20779%20581%20805L573%20831%20561%20848V879Q560%20896%20538%20910L516%20929Q504%20937%20471%20936%22%2F%3E%3Cpath%20d%3D%22M224%201204L225%20966%20223%20908%20225%20851Q230%20795%20245%20769Q264%20746%20307%20725L352%20723H388Q416%20729%20446%20761Q463%20779%20467%20825L471%20870V968L474%201017%20485%201085%20489%201146V1235%22%2F%3E%3Cpath%20fill%3D%22none%22%20d%3D%22M285%20814Q286%20792%20296%20794H320Q327%20794%20330%20812M384%20809Q387%20786%20401%20788H411Q418%20788%20420%20813M330%20861L353%20881Q368%20884%20375%20879Q381%20874%20386%20855M228%201084L284%201085%20357%201081%20459%201081%20487%201090M224%20867L236%20869M224%20924L232%20922M113%20995Q116%20976%20128%20990M573%20764Q576%20751%20585%20754%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E']
-const rarity=n=>n===SECRET?'SECRET':names[tier(n)]
+const rarity=n=>n===SECRET?'SECRET':n===MASCOT?'SP':names[tier(n)]
 const progress=()=>crew.filter((_,i)=>count(i)).length
 async function loadRoster(){
  const response=await fetch('./characters-92.json',{cache:'no-cache'})
@@ -571,7 +600,7 @@ function changeSeason(){
 }
 function flipBook(){
  let id=chosen
- activate(!festive);album(false,id>=crew.length||(id===SECRET&&!count(id))?0:id)
+ activate(!festive);album(false,id>=crew.length||((id===SECRET||id===MASCOT)&&!count(id)||id===MASCOT&&festive)?0:id)
 }
 function restoreMode(){if(view!==null){activate(view);view=null}}
 function syncSeason(){
@@ -1165,7 +1194,19 @@ play(156,.82,.54,.51,'sine',.002,32);play(2800,.82,.21,.29,'air',.003,72)
 ;[440,659,880].forEach((f,i)=>bell(f,.95+i*.14,.13))
 }
 function startJourney(){phase('fly');journey();if(festive)[392,494,587,784,988,1175,1568].forEach((f,i)=>bell(f,.75+i*.31,.12));say('つかまって！');main.innerHTML='<p class=caption>'+(festive?'聖夜の贈り物':'海天の門、開放')+'</p>'}
+function mascotMarkup(guestMarkup,hero,copy){
+ const sparks=Array.from({length:42},(_,i)=>'<i class="mascotSpark" style="--px:'+((i*37.19)%100)+'%;--py:'+((i*23.73)%100)+'%;--pd:'+(-i*.173)+'s"></i>').join('')
+ const points=[[50,10],[76.87005768508881,21.129942314911197],[88,48],[76.87005768508881,74.8700576850888],[50,86],[23.129942314911197,74.87005768508881],[12,48.00000000000001],[23.129942314911187,21.129942314911197]]
+ return '<div class="mascotScene">'+sparks+'<div class="mascotStage"><div class="mascotRing"></div>'+points.map(([x,y],i)=>'<div class="mascotGuest" style="--x:'+x+'%;--y:'+y+'%;--delay:'+(1.05+i*.14)+'s">'+guestMarkup(i)+'</div>').join('')+'<div class="mascotHero"><img alt="ナウルん" src="'+hero+'"></div></div><div class="mascotTitle"><small>✦　SPECIAL ENCOUNTER　✦</small><h2>ナウルん</h2><p>初代マスコットと仲間たち</p></div><div class="mascotCredit">'+copy+'</div><button class="mascotNext">次へ ›</button></div>'
+}
+function mascotEncounter(){
+ phase('mascot');reset();say('');g.clearRect(0,0,w,h);bell(784,0,.13);bell(1568,.72,.075);
+ const guests=[43,44,48,76,77,78,79,80,81,83,89].filter(id=>crew[id-1]);const herd=guests.slice();for(let i=herd.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[herd[i],herd[j]]=[herd[j],herd[i]]}
+ main.innerHTML=mascotMarkup(i=>plainSprite(herd[i]-1),crew[MASCOT][3],"©2021ナウル共和国政府観光局日本事務所ナウルん");
+ book.innerText='次へ ▸';main.querySelector('.mascotNext').onclick=()=>reveal()
+}
 function openCard(){
+if(cards[idx]===MASCOT)return mascotEncounter();
 if(cards[idx]===SECRET){
  reset();phase('silent');say('')
  main.innerHTML='<div class="file000"><small>人　事　部　｜　選　考　記　録</small><div>採用通知書</div><b>取消</b></div>'
@@ -1189,15 +1230,17 @@ if(holdNew){
  main.querySelector('.advance small').textContent='初獲得　タップで次へ ▸'
  book.innerText='次へ ▸'
 }
+if(n===MASCOT){const c=document.createElement('small');c.className='spRevealCredit';c.textContent="©2021ナウル共和国政府観光局日本事務所ナウルん";main.append(c)}
 main.onclick=next
 }
 function next(){if(state!=='card'||(holdNew&&elapsed<1.25))return;holdNew=false;if(idx===cards.length-1)finish();else{idx++;openCard()}}
-function tile(n,j,isNew=false,dim=false){return '<button class=card data-special="'+(n===SECRET)+'" data-k="'+tier(n)+'" style="--c:'+color[tier(n)]+';animation-delay:'+j*.078+'s;'+(dim?'filter:grayscale(1);opacity:.46':'')+'" onclick="inspect('+n+')" aria-label="'+crew[n][0]+'">'+sprite(n)+'<strong>'+rarity(n)+'</strong><em>No. '+serial(n)+'</em>'+(isNew?'<b>NEW</b>':'')+'</button>'}
+function tile(n,j,isNew=false,dim=false){return '<button class=card data-special="'+(n===SECRET)+'" data-mascot="'+(n===MASCOT)+'" data-k="'+tier(n)+'" style="--c:'+color[tier(n)]+';animation-delay:'+j*.078+'s;'+(dim?'filter:grayscale(1);opacity:.46':'')+'" onclick="inspect('+n+')" aria-label="'+crew[n][0]+'">'+sprite(n)+'<strong>'+rarity(n)+'</strong><em>No. '+serial(n)+'</em>'+(isNew?'<b>NEW</b>':'')+'</button>'}
 function finish(){if(exPending){exPending=false;return exStart('fusion')}reset();choir(146.83,0,3.7,.031);strings(146.83,[0,7,12,16,23],0,3.5);phase('result');say('');returnAlbum=false;[294,440,587,740,880].forEach((f,i)=>bell(f,i*.1,.1));main.innerHTML=(exWon?'<button class=exTag onclick="exView()">✦ EX 概念クリスマス ＋1　見る</button>':'<small>召喚結果</small>')+'<div class=grid>'+cards.map((n,j)=>tile(n,j,fresh[j])).join('')+'</div><div class=shareRow><span class=tally>新しい仲間　'+fresh.slice(0,cards.length).filter(Boolean).length+'体</span><button onclick="printPicture(&quot;result&quot;)"><svg viewBox="0 0 24 24"><path d="M11 2h2v11l4-4 1.5 1.5L12 17l-6.5-6.5L7 9l4 4zM3 15h2v5h14v-5h2v7H3z"/></svg>結果を保存</button><button onclick="printPicture(&quot;x&quot;)" aria-label="Xに投稿"><svg viewBox="0 0 24 24"><path d="M2 2h6.6l5.1 7 6-7H22l-7.2 8.4L23 22h-6.6l-5.5-7.6L4.4 22H2l7.8-9L2 2zm3.4 1.7L17.3 20h2.2L7.7 3.7z"/></svg>に投稿</button></div><div class=resultNav><button onclick="home()">' + (festive?'聖夜の広場に戻る':'海天の門に戻る') + '</button><button class=go onclick="draw('+cards.length+')">もう一度 '+(cards.length===1?'1回':'10連')+'</button></div>'}
 const odds=[[64.99,25,8,2,.01],[0,79.99,16,4,.01]]
 function pick(j,random=rnd){let v=Math.floor(random()*10000),k=3,p=odds[+(j===9)]
 if(v<Math.round(p[4]*100))return SECRET
 v-=Math.round(p[4]*100)
+if(!festive){if(v<50)return MASCOT;v-=50}
 while(k>0&&v>=Math.round(p[k]*100))v-=Math.round(p[k--]*100);return pool[k][Math.floor(rnd()*pool[k].length)]}
 function panel(type,title,content){
 dlg.className=type;dlg.setAttribute('aria-label',title)
@@ -1205,13 +1248,14 @@ dlg.innerHTML='<div class=bar><h2>'+title+'</h2><button onclick="dlg.close()">�
 if(!dlg.open)dlg.showModal()
 }
 function rates(){
+const actualOdds=festive?odds:odds.map((p,i)=>p.map((v,k)=>v-(k===(i?1:0)?.5:0)))
 const head='<tr><th scope=col>項目</th><th scope=col>単発・1〜9体目</th><th scope=col>10体目</th></tr>'
-const row=(label,k,d=1)=>'<tr><th scope=row>'+label+'</th>'+odds.map(p=>'<td>'+(d===1?p[k]:(p[k]/d).toFixed(5))+'%</td>').join('')+'</tr>'
+const row=(label,k,d=1)=>'<tr><th scope=row>'+label+'</th>'+actualOdds.map(p=>'<td>'+(d===1?p[k]:(p[k]/d).toFixed(5))+'%</td>').join('')+'</tr>'
 const ranks=[3,2,1,0]
-panel('rates',festive?'聖夜の提供割合':'提供割合','<article>'+(festive?'<p>12月27日 23:59まで（日本時間）聖夜10連限定。通常の10枠とは別に、毎回5％で EX「概念クリスマス」が11体目に出現します。単発は対象外です。</p>':'')+'<h3>レア度別提供割合</h3><table>'+head.replace('項目','レア度')+row('SECRET',4)+ranks.map(k=>row(names[k],k)).join('')+'</table><p>単発は10連の1〜9体目と同じ割合です。10連の10体目はSR以上が確定します。昇格演出を含む最終的な提供割合を表示しています。SECRETは全枠で0.01%です。通常図鑑の達成数には含まれません。各枠は独立して抽選され、同じキャラクターが複数回出る場合があります。</p><h3>キャラクター別提供割合</h3><p>各列は1枠あたりの確率です。同じレア度のキャラクターは均等に抽選されます。小数第6位を四捨五入しているため、合計が100%にならない場合があります。</p><table><caption>SECRET　全1種</caption>'+head.replace('項目','キャラクター名')+row(count(SECRET)?crew[SECRET][0]:'非公開（獲得後に表示）',4)+'</table>'+ranks.map(k=>'<table><caption>'+names[k]+'　全'+pool[k].length+'種</caption>'+head.replace('項目','キャラクター名')+pool[k].map(n=>row(crew[n][0],k,pool[k].length)).join('')+'</table>').join('')+'</article>')
+panel('rates',festive?'聖夜の提供割合':'提供割合','<article>'+(festive?'<p>12月27日 23:59まで（日本時間）聖夜10連限定。通常の10枠とは別に、毎回5％で EX「概念クリスマス」が11体目に出現します。単発は対象外です。</p>':'')+'<h3>レア度別提供割合</h3><table>'+head.replace('項目','レア度')+row('SECRET',4)+(festive?'':'<tr><th scope=row>SP</th><td>0.5%</td><td>0.5%</td></tr>')+ranks.map(k=>row(names[k],k)).join('')+'</table><p>単発は10連の1〜9体目と同じ割合です。10連の10体目はSR以上が確定します。昇格演出を含む最終的な提供割合を表示しています。SECRETは全枠で0.01%です。通常図鑑の達成数には含まれません。'+(festive?'':'SPは0.5%で、通常図鑑とは別の特別枠です。')+'各枠は独立して抽選され、同じキャラクターが複数回出る場合があります。</p><h3>キャラクター別提供割合</h3><p>各列は1枠あたりの確率です。同じレア度のキャラクターは均等に抽選されます。小数第6位を四捨五入しているため、合計が100%にならない場合があります。</p><table><caption>SECRET　全1種</caption>'+head.replace('項目','キャラクター名')+row(count(SECRET)?crew[SECRET][0]:'非公開（獲得後に表示）',4)+'</table>'+(festive?'':'<table><caption>SP　全1種</caption>'+head.replace('項目','キャラクター名')+'<tr><th scope=row>'+(count(MASCOT)?'ナウルん':'非公開（獲得後に表示）')+'</th><td>0.5%</td><td>0.5%</td></tr></table>')+ranks.map(k=>'<table><caption>'+names[k]+'　全'+pool[k].length+'種</caption>'+head.replace('項目','キャラクター名')+pool[k].map(n=>row(crew[n][0],k,pool[k].length)).join('')+'</table>').join('')+'</article>')
 }
 let chosen=0,category=-1
-const serial=n=>n===SECRET?'000':String(n+1).padStart(2,'0'), count=n=>owned[n+1]||0
+const serial=n=>n===SECRET?'000':n===MASCOT?'SP-01':String(n+1).padStart(2,'0'), count=n=>owned[n+1]||0
 function album(r=false,n){
 if(r)return rates()
 if(view===null)view=festive;category=-1
@@ -1222,8 +1266,8 @@ let keep=document.createElement('button');keep.className='keep';keep.onclick=()=
 filterBook(-1)
 }
 function confirmReset(){
-let total=crew.reduce((v,c,i)=>v+count(i),count(SECRET))
-panel('confirm','図鑑をリセット','<article><h2>' + (festive?'クリスマス版':'通常版') + 'の記録を消しますか？</h2><p>このブラウザで集めた '+(progress()+Number(!!count(SECRET))+Number(!!owned.ex))+' 種類、計 '+(total+(owned.ex||0))+' 体の獲得記録をすべて消します。元に戻すことはできません。</p><button autofocus onclick="album()">キャンセル</button> <button class=danger onclick="eraseBook()">記録を消す</button></article>')
+let total=crew.reduce((v,c,i)=>v+count(i),count(SECRET)+(festive?0:count(MASCOT)))
+panel('confirm','図鑑をリセット','<article><h2>' + (festive?'クリスマス版':'通常版') + 'の記録を消しますか？</h2><p>このブラウザで集めた '+(progress()+Number(!!count(SECRET))+Number(!festive&&!!count(MASCOT))+Number(!!owned.ex))+' 種類、計 '+(total+(owned.ex||0))+' 体の獲得記録をすべて消します。元に戻すことはできません。</p><button autofocus onclick="album()">キャンセル</button> <button class=danger onclick="eraseBook()">記録を消す</button></article>')
 }
 function eraseBook(){
 try{localStorage.removeItem(seasonKey())}catch{if(localStorageAvailable()){dlg.querySelector('p').innerText='記録を消せませんでした。ブラウザの保存設定をご確認ください。';return}}
@@ -1236,12 +1280,13 @@ category=k
 dlg.querySelectorAll('nav button').forEach((el,j)=>el.setAttribute('aria-pressed',[-1,3,2,1,0][j]===k))
 let list=k<0?crew.map((_,i)=>i):pool[k]
 if(k<0&&count(SECRET))list.unshift(SECRET)
+if(k<0&&!festive&&count(MASCOT))list.unshift(MASCOT)
 $('#shelf').innerHTML=list.map(n=>'<button data-id="'+n+'" aria-label="'+crew[n][0]+'" class="seal '+(count(n)?'':'locked')+'" style="--c:'+color[tier(n)]+'" onclick="selectEntry('+n+')"><b>'+rarity(n)+'</b>'+sprite(n)+'<span>No. '+serial(n)+'</span></button>').join('')
 let first=list.find(n=>count(n))??list[0]
 selectEntry(list.includes(chosen)?chosen:first,true)
 }
 function selectEntry(n,quiet=false){
-if(n===SECRET&&!count(n))return
+if((n===SECRET||n===MASCOT)&&!count(n))return
 chosen=n
 let k=tier(n),got=count(n),label=crew[n][0]
 let keep=dlg.querySelector('.keep');keep.disabled=!got;keep.textContent=got?'カード画像を保存':'獲得後に保存可'
@@ -1253,14 +1298,14 @@ $('#plate').style.setProperty('--stage','var(--n'+(k+2)+')');$('#plate').innerHT
 function turn(dir){let a=Array.from(dlg.querySelectorAll('.seal'),e=>+e.dataset.id);selectEntry(a[(a.indexOf(chosen)+dir+a.length)%a.length])}
 dlg.onkeydown=e=>{if(dlg.classList.contains('archive')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)}}
 
-function skipKnown(){if(state==='fusion')return exShow();if(state==='gift')return finish();if(state==='omen'){g.clearRect(0,0,w,h);return exContinue()}
+function skipKnown(){if(state==='mascot')return reveal();if(state==='fusion')return exShow();if(state==='gift')return finish();if(state==='omen'){g.clearRect(0,0,w,h);return exContinue()}
  if(state==='card'&&holdNew)return next()
  if(state==='silent'&&fresh[idx]){holdNew=true;return}
  if(state==='card'&&fresh[idx]&&elapsed<1.25){
   holdNew=true;book.innerText='次へ ▸';main.querySelector('.advance small').textContent='初獲得　タップで次へ ▸';return
  }
  const from=state==='card'?idx+1:state==='silent'?idx:0
- const target=fresh.findIndex((isNew,i)=>i>=from&&isNew)
+ const target=fresh.findIndex((isNew,i)=>i>=from&&(isNew||cards[i]===MASCOT))
  if(target<0)return finish()
  idx=target;holdNew=true;promo=null;openCard()
 }
@@ -1297,7 +1342,7 @@ const stepDuration=2.42,wideShot=.52
 
 
 function hasBlessing(list,random=Math.random){
- return list.some(n=>n!==SECRET&&tier(n)===3)&&random()<.1
+ return list.some(n=>n!==SECRET&&n!==MASCOT&&tier(n)===3)&&random()<.1
 }
 function algorim(t){
  const ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}
@@ -1353,7 +1398,7 @@ function planPromotions(random=rnd){
 steps=[];promo=null
 const chance=cards.length===1?[0,.31,.61,.84]:[0,.11,.38,.75]
 opening=cards.map(n=>{
-let grade=tier(n);if(n===SECRET)return grade
+let grade=tier(n);if(n===SECRET||n===MASCOT)return grade
 if(!grade||random()>=chance[grade])return grade
 return grade===3&&random()<.5?0:grade===3?1+Math.floor(random()*2):Math.floor(random()*grade)
 })
@@ -1775,7 +1820,7 @@ else if(state==='silent'&&u>1.65)reveal()
 else if(state==='card'&&auto&&!holdNew&&u>[2.15,2.65,3.65,5.1][tier(cards[idx])]+Math.max(0,crew[cards[idx]][0].length-14)*.07)next()
 if(dlg.open)return music();if(!festive&&state!=='card'&&state!=='result'&&state!=='silent')world(t,state==='fly'?elapsed:state==='home'?0:6.4,state==='home'?0:state==='fly'&&steps.length?Math.max(...cards.map((_,i)=>shown(i,u))):best);if((state==='silent'||state==='card')&&cards[idx]===SECRET){g.clearRect(0,0,w,h)}else{overlay(t,elapsed);if(document.body.classList.contains("noel"))snowfall(t);music()}if(festive)winterGL(t,elapsed)}
 document.addEventListener("visibilitychange",()=>{if(ctx)document.hidden?ctx.suspend():ctx.resume();clock=performance.now()});function tick(ms){let diff=Math.min(.35,Math.max(0,(ms-clock)*.001));clock=ms;elapsed+=diff
-if(state==='omen'){if(elapsed<2.5)exScene(elapsed);else{g.clearRect(0,0,w,h);exContinue()}}else if(state==='fusion'){if(elapsed<6.8)exScene(elapsed);else exShow()}else if(state==='gift'){}else if(state==='blessing'){
+if(state==='mascot'){if(elapsed>4.2)reveal()}else if(state==='omen'){if(elapsed<2.5)exScene(elapsed);else{g.clearRect(0,0,w,h);exContinue()}}else if(state==='fusion'){if(elapsed<6.8)exScene(elapsed);else exShow()}else if(state==='gift'){}else if(state==='blessing'){
  if(elapsed<3.43)paintBlessing()
  else{g.clearRect(0,0,w,h);afterBlessing()}
 }else paint(ms*.001)
@@ -1841,7 +1886,7 @@ if(rows.length===2&&str==='クリスマス一緒に過ごしてくれるマン')
 if(str==='新しくできた飲食店でオーダー聞かれないので待っていたら100年経過してしまったマン')rows=['新しくできた飲食店で','オーダー聞かれないので待っていたら','100年経過してしまったマン'];
 rows.forEach((v,i)=>label(v,x,y+(i-(rows.length-1)/2)*size*1.22,size,'#fff8dc',fonts,width))}
 function plate(n,j,x,y,w,h){
-let k=tier(n),c=n===SECRET?'#ededed':color[k],d=single?728:198,mid=x+w/2,cy=y+(single?637:178),pic=holiday?scenery[k+2]:[sea,sea,gold,whale][k]
+let k=tier(n),c=n===SECRET?'#ededed':n===MASCOT?'#b9f77a':color[k],d=single?728:198,mid=x+w/2,cy=y+(single?637:178),pic=holiday?scenery[k+2]:[sea,sea,gold,whale][k]
 pen.save();pen.beginPath();pen.rect(x,y,w,h);pen.clip()
 if(n===SECRET)pen.filter='grayscale(1)';else if(!holiday&&k===1)pen.filter='hue-rotate(42deg)'
 cover(pic,x,y,w,h,holiday?.5:k===3?.26:k===2?.21:.5);pen.filter='none'
@@ -1874,7 +1919,7 @@ label('新しい仲間　'+marks.filter(Boolean).length+' 体',holiday?1510:1570
 list.forEach((n,j)=>plate(n,j,64+338*(j%5),180+454*Math.floor(j/5),320,436))
 label(gameURL,900,1129,29,'#ffecbd','Georgia,serif')
 }
-if(holiday){for(let [x,y] of [[82,82],[W-82,82],[82,H-82],[W-82,H-82]])frost(pen,x,y,40,.2,'#ffdf90');frame(26,26,W-52,H-52,'#ae2944');if(single){pen.fillStyle='#731329';pen.fillRect(391,956,418,59);line(391,956,418);line(391,1015,418);label('✦   CHRISTMAS  2026   ✦',W/2,986,30,'#ffefbb','Georgia,serif')}}return out
+if(holiday){for(let [x,y] of [[82,82],[W-82,82],[82,H-82],[W-82,H-82]])frost(pen,x,y,40,.2,'#ffdf90');frame(26,26,W-52,H-52,'#ae2944');if(single){pen.fillStyle='#731329';pen.fillRect(391,956,418,59);line(391,956,418);line(391,1015,418);label('✦   CHRISTMAS  2026   ✦',W/2,986,30,'#ffefbb','Georgia,serif')}}if(list.includes(MASCOT)){pen.fillStyle='#06182c';pen.fillRect(40,H-43,W-80,29);label("©2021ナウル共和国政府観光局日本事務所ナウルん",W/2,H-28,single?21:20,'#fff8d6','sans-serif',W-100)}return out
 }
 const printDlg=document.createElement('dialog')
 document.body.append(printDlg)
@@ -1883,7 +1928,7 @@ let printToken=0,printUrl=''
 function cleanPrint(){printToken++;if(printUrl)URL.revokeObjectURL(printUrl);printUrl='';}
 printDlg.onclose=()=>{if(!printDlg.open){cleanPrint();printDlg.replaceChildren()}}
 function composeX(list){
-let summary=list.length===1?'【'+rarity(list[0])+'】'+crew[list[0]][0]+'を召喚！':'10連召喚の結果は…\n'+['SECRET',...names.slice().reverse()].map(rank=>{let hits=list.filter(n=>rarity(n)===rank).length;return hits?rank+' × '+hits:''}).filter(Boolean).join('　')
+let summary=list.length===1?'【'+rarity(list[0])+'】'+crew[list[0]][0]+'を召喚！':'10連召喚の結果は…\n'+['SECRET','SP',...names.slice().reverse()].map(rank=>{let hits=list.filter(n=>rarity(n)===rank).length;return hits?rank+' × '+hits:''}).filter(Boolean).join('　')
 let text='『海天の神託』'+(festive?'聖夜の神託':'')+'\n'+summary+(exWon&&list.length===10?'\n✦ EX 概念クリスマス ＋1':'')+'\n#海天の神託 '+(festive?'#聖夜の神託 ':'')+'#ナウル\n'
 return {text,link:'https://x.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(gameURL)}
 }
