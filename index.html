@@ -277,7 +277,7 @@ body[data-s=gift] main{background:radial-gradient(ellipse,#c58c53,#18333699 52%,
 @keyframes mascotTurn{to{transform:rotate(360deg)}}@keyframes mascotRing{from{opacity:0;transform:scale(.4) rotate(-35deg)}to{opacity:1;transform:scale(1) rotate(0)}}@keyframes mascotHero{0%{opacity:0;transform:translate(-50%,-50%) scale(.15) rotate(-12deg)}65%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}@keyframes mascotGuest{from{opacity:0;transform:translate(-50%,-25%) scale(.4)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}@keyframes mascotTitle{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 @media(max-aspect-ratio:1/1){.mascotStage{top:43%;width:min(94vw,55dvh)}.mascotTitle{bottom:13%}}
 @media(max-height:500px){.mascotStage{top:42%;width:min(56dvh,55vw)}.mascotTitle{bottom:7%}.mascotTitle h2{font-size:26px}.mascotTitle p{display:none}.mascotCredit{bottom:2%}}
-@media(prefers-reduced-motion:reduce){.mascotScene *,.mascotScene:before{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.mascotScene:not(.island) *,.mascotScene:not(.island):before{animation:none!important}}
 body[data-rank=SP] .crest b{background-image:linear-gradient(#fffde4,#b6f96e 48%,#fcffd2 51%,#36b798 78%,#fff6ae)}.card[data-mascot=true]{border-color:#d5fb8b;box-shadow:inset 0 0 12px #b8e65b,0 0 9px #baf88c66}.seal[data-id="-3"]{--c:#b9f77a!important}.mascotStage .mascotRing:before{content:"";position:absolute;inset:-7%;border:1px solid #ffefb269;border-radius:50%;background:repeating-conic-gradient(transparent 0 8deg,#fff5a85c 8deg 8.5deg,transparent 8.5deg 15deg);mask-image:radial-gradient(transparent 61%,#000 62%,#000 69%,transparent 70%);animation:mascotTurn 18s linear infinite}
 .mascotGuest{z-index:3}.mascotGuest:nth-child(3n){z-index:2}.mascotGuest img,.mascotGuest .art{filter:drop-shadow(0 0 8px #fcffd7aa)}
 .mascotSpark{position:absolute;width:clamp(3px,.8vmin,8px);aspect-ratio:1;background:#fffbd3;box-shadow:0 0 14px 2px #d6fd85;transform:rotate(45deg);left:var(--px);top:var(--py);animation:mascotTwinkle 1.7s var(--pd) ease-in-out infinite alternate;pointer-events:none}
@@ -305,7 +305,7 @@ body[data-rank=SP] .crest b{background-image:linear-gradient(#fffde4,#b6f96e 48%
 @keyframes creditInscription{from{opacity:0;transform:translateY(-9px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:none}}
 @media(max-aspect-ratio:1/1){.mascotStage{top:43%;width:min(74vw,51dvh)}.mascotTitle{bottom:13%}.mascotCredit{bottom:3.4%}}
 @media(max-height:500px){.mascotStage{top:41%;width:min(51dvh,52vw)}.mascotCredit{bottom:1.5%}.mascotTitle{bottom:9%}}
-@media(prefers-reduced-motion:reduce){.mascotSigil,.mascotSigil .creditOrbit,.mascotSigil .creditOrbitInner,.mascotCredit{animation:none!important}.mascotGlyph{display:none}}
+
 .page .archiveReplayActions{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}.page .archiveReplayActions button{position:static;translate:none;width:auto;min-height:32px;border-radius:8px;padding:5px 10px;font:700 12px/1.4 sans-serif;background:#173a48;color:#fff7bd;border:1px solid #e6ce89}.page:has(.archiveReplayActions) .bio{overflow:auto;bottom:2%;scrollbar-width:thin}
 .bookSeasonTabs{display:flex;overflow-x:auto;gap:5px;flex-shrink:0;min-width:0;scrollbar-width:thin;overscroll-behavior-x:contain}.bookSeasonTabs button{flex:1 0 auto}.bookSeasonTabs button{padding:7px 3px;min-height:32px;font-size:clamp(11px,1.4vw,14px);white-space:nowrap;border-radius:8px}.bookSeasonTabs button[aria-pressed=true]{background:#ffe7a7;color:#182238;border-color:#fff1c7;text-shadow:none;box-shadow:0 0 9px #eed49466}@media(max-height:540px){.bookSeasonTabs button{min-height:25px;padding:3px}}
 .mascotScene.island{background:#02132e;display:block;isolation:isolate;overflow:hidden}
@@ -329,7 +329,7 @@ body[data-rank=SP] .crest b{background-image:linear-gradient(#fffde4,#b6f96e 48%
 .island .mascotGlyph{animation-delay:calc(2.48s + var(--pd))}
 .island .mascotNext{top:auto;bottom:6%;right:3%}
 @media(max-aspect-ratio:4/5){.island .mascotNext{top:9%;bottom:auto}}
-@media(prefers-reduced-motion:reduce){.island *{animation:none!important}}
+
 </style>
 <canvas></canvas><div id=veil></div><canvas id=light></canvas><header><button id=snd>音を出す</button><div id="community">みんなの累計召喚数<b id="globalCount">…</b></div><button id=book>図鑑</button></header><main>星を集めています…</main><aside></aside><dialog></dialog>
 <script>
@@ -1297,7 +1297,7 @@ function mascotMarkup(guestMarkup,hero,copy){
 }
 function islandShow(root,cue){
  const scene=root.querySelector('.island'),canvas=scene.querySelector('canvas'),p=canvas.getContext('2d'),board=scene.querySelector('.islandBoard'),seal=board.querySelector('.mascotSigil'),hero=board.querySelector('.islandHero'),friends=[...board.querySelectorAll('.islandGuest')],name=scene.querySelector('.islandName'),credit=scene.querySelector('.islandCredit')
- const small=matchMedia('(prefers-reduced-motion: reduce)').matches,pi=Math.PI,tau=2*pi
+ const pi=Math.PI,tau=2*pi
  const sat=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=sat(x);return x*x*(3-2*x)}
  const events=[[.25,0],[1.02,1],[1.93,0],[2.77,2],[3.75,3],[4.43,1],[4.96,4]]
  let next=0,W,H,R,Y,lastW,lastH
@@ -1306,7 +1306,7 @@ function islandShow(root,cue){
   p.globalAlpha=sat(a);p.strokeStyle=ink;p.lineWidth=weight;p.beginPath();p.ellipse(0,y,r,r*ratio,0,0,tau);p.stroke()
  }
  function frame(time){
-  const t=small?6:time
+  const t=time
   const w=scene.clientWidth,h=scene.clientHeight
   if(!w||!h)return
   if(w!==lastW||h!==lastH){
@@ -1315,7 +1315,7 @@ function islandShow(root,cue){
    R=Math.min(w*.46,h*.344,405);Y=h*.408
    board.style.cssText='width:'+R*2+'px;height:'+R*2+'px;top:'+Y+'px'
   }
-  while(next<events.length&&events[next][0]<=time){const [at,n]=events[next++];if(!small&&time-at<.28)cue(n)}
+  while(next<events.length&&events[next][0]<=time){const [at,n]=events[next++];if(time-at<.28)cue(n)}
   const rise=ease((t-2.68)/1.08),hit=Math.exp(-Math.pow((t-3.78)*5,2)),settle=ease((t-3.9)/1.22)
   p.clearRect(0,0,W,H);p.save();p.translate(W/2,Y)
   const sea=R*(.19+.54*rise),sun=p.createRadialGradient(0,0,0,0,0,Math.max(W,H)*.75)
