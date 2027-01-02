@@ -1273,7 +1273,7 @@ function detail(n){
 }
 function album(restore=false){
  if(restore!==true)bookOffset=0
- const regular=rows.filter(c=>!['SECRET','EX','SP'].includes(c.rank)),special=rows.filter(c=>['SECRET','EX','SP'].includes(c.rank)).sort((a,b)=>Number(!!save.counts[b.id])-Number(!!save.counts[a.id])||Number(b.rank==='SP')-Number(a.rank==='SP'))
+ const regular=rows.filter(c=>!['SECRET','EX','SP'].includes(c.rank)),special=rows.filter(c=>c.rank==='EX'||c.rank==='SP'||(c.rank==='SECRET'&&save.counts[c.id]>0)).sort((a,b)=>Number(!!save.counts[b.id])-Number(!!save.counts[a.id])||Number(b.rank==='SP')-Number(a.rank==='SP'))
  popup('<div>通常 '+regular.filter(c=>save.counts[c.id]).length+' / '+regular.length+' 種　特別 '+special.filter(c=>save.counts[c.id]).length+' / '+special.length+' 種</div><div id="gallery">'+special.concat(regular).map(c=>ema(c,false,false,!save.counts[c.id])).join('')+'</div>','album')
  bind(modal)
  if(restore===true)modal.querySelector('.bookBody').scrollTop=bookOffset
